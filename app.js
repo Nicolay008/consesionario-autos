@@ -130,6 +130,48 @@ document.querySelectorAll('.wa-link').forEach(a => {
 document.querySelector('.wa-float').innerHTML =
   '<svg viewBox="0 0 32 32" fill="#fff"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6a10.6 10.6 0 0 1-5.4-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.6.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.4 6.4 0 0 0 1.3 3.4 14.7 14.7 0 0 0 5.6 5c2.1.9 2.9 1 3.9.8a3.3 3.3 0 0 0 2.2-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.2-.3-.3-.6-.4z"/></svg>';
 
+/* ---------- Hero: carrusel de modelos destacados ----------
+   pos: encuadre de la foto (object-position) */
+const HERO = [
+  { name: 'SUV híbrido',     kind: 'SUV · Híbrido',     price: 32990, img: 'img/portada/suv-grafito.webp',     alt: 'SUV gris grafito en estudio oscuro', pos: '62% 60%' },
+  { name: 'Sedán eléctrico', kind: 'Sedán · Eléctrico', price: 39990, img: 'img/portada/sedan-plateado.webp',  alt: 'Sedán eléctrico plateado en estudio oscuro', pos: '64% 62%' },
+  { name: 'Jetour Dashing',  kind: 'SUV · Gasolina',    price: 27490, img: 'img/catalogo/jetour-dashing.webp', alt: 'Jetour Dashing', pos: '50% 55%' }
+];
+const CUOTAS = 36;
+const heroSlides = document.getElementById('heroSlides');
+const heroDots = document.getElementById('heroDots');
+heroSlides.innerHTML = HERO.map((h, i) =>
+  `<div class="slide${i ? '' : ' on'}" style="--pos:${h.pos}"><img src="${h.img}" alt="${h.alt}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></div>`).join('');
+heroDots.innerHTML = HERO.map((h, i) =>
+  `<button role="tab" aria-label="${h.name}" aria-selected="${!i}"></button>`).join('');
+let heroI = 0, timer;
+const showHero = i => {
+  heroI = (i + HERO.length) % HERO.length;
+  const h = HERO[heroI];
+  heroSlides.querySelectorAll('.slide').forEach((s, k) => s.classList.toggle('on', k === heroI));
+  heroDots.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-selected', k === heroI));
+  document.getElementById('heroName').textContent = h.name;
+  document.getElementById('heroKind').textContent = h.kind;
+  document.getElementById('heroPrice').textContent = 'Desde ' + fmt(h.price);
+  document.getElementById('heroFee').textContent = `${CUOTAS} cuotas de ${fmt(Math.ceil(h.price / CUOTAS))} sin intereses`;
+  document.getElementById('heroWa').href = wa(`Hola, quiero información sobre el ${h.name} con cuotas sin intereses`);
+};
+// Avance automático cada 6 s; se pausa con el mouse encima y si el usuario prefiere menos movimiento
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const restart = () => { clearInterval(timer); if (!calm) timer = setInterval(() => showHero(heroI + 1), 6000); };
+const go = i => { showHero(i); restart(); };
+document.getElementById('heroPrev').addEventListener('click', () => go(heroI - 1));
+document.getElementById('heroNext').addEventListener('click', () => go(heroI + 1));
+heroDots.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (b) go([...heroDots.children].indexOf(b));
+});
+const heroCar = document.getElementById('heroCar');
+heroCar.addEventListener('mouseenter', () => clearInterval(timer));
+heroCar.addEventListener('mouseleave', restart);
+showHero(0);
+restart();
+
 /* ---------- Menú móvil ---------- */
 const burger = document.getElementById('burger'), nav = document.getElementById('nav');
 burger.addEventListener('click', () => {

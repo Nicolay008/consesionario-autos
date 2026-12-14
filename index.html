@@ -41,15 +41,22 @@
       <p class="lead">Autos nuevos de las principales marcas chinas, con precios claros, cuotas flexibles y servicio técnico oficial.</p>
       <div class="hero-cta">
         <a href="#modelos" class="btn btn-accent">Ver modelos</a>
-        <a class="btn btn-ghost wa-link" data-msg="Hola, quiero información sobre el modelo destacado">Cotizar por WhatsApp</a>
+        <a class="btn btn-ghost wa-link" id="heroWa" data-msg="Hola, quiero información sobre el SUV híbrido">Cotizar por WhatsApp</a>
       </div>
     </div>
-    <div class="hero-car">
-      <div class="car-stage"><img src="img/portada/suv-grafito.webp" alt="SUV gris grafito en estudio oscuro" width="1536" height="1024" fetchpriority="high"></div>
-      <div class="hero-spec">
-        <div><strong>SUV híbrido</strong><span>Modelo destacado</span></div>
-        <div><strong>Desde US$ 32,990</strong><span>Precio referencial</span></div>
+    <div class="hero-car" id="heroCar" aria-roledescription="carrusel" aria-label="Modelos destacados">
+      <!-- Slides del hero: se generan desde HERO en app.js -->
+      <div class="car-stage">
+        <div class="slides" id="heroSlides"></div>
+        <span class="promo">Cuotas sin intereses</span>
+        <button class="hero-nav prev" id="heroPrev" aria-label="Modelo anterior">‹</button>
+        <button class="hero-nav next" id="heroNext" aria-label="Modelo siguiente">›</button>
       </div>
+      <div class="hero-spec" aria-live="polite">
+        <div><strong id="heroName">SUV híbrido</strong><span id="heroKind">Modelo destacado</span></div>
+        <div><strong id="heroPrice">Desde US$ 32,990</strong><span id="heroFee">Precio referencial</span></div>
+      </div>
+      <div class="hero-dots" id="heroDots" role="tablist" aria-label="Elegir modelo"></div>
     </div>
   </div>
 </section>
