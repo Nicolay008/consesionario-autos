@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOVARO · Autos nuevos de marcas chinas</title>
+<meta name="claude:search" content="Maqueta visual de la web de un concesionario de autos de marcas chinas. Muestra un hero con auto destacado, pasos de compra, catálogo de 15 modelos con precio referencial y botones de cotizar por WhatsApp, testimonios, noticias y footer de contacto. Estilo limpio en gris grafito con un color de acento.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<header class="top">
+  <div class="wrap bar">
+    <a href="#inicio" class="logo" aria-label="NOVARO, ir al inicio"><img src="img/logo/novaro-logo-header.svg" alt="NOVARO" width="154" height="35"></a>
+    <nav class="nav" id="nav">
+      <a href="#modelos">Modelos</a>
+      <a href="#financiamiento">Financiamiento</a>
+      <a href="#postventa">Postventa</a>
+      <a href="#noticias">Noticias</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+    <a href="#modelos" class="btn btn-accent btn-sm">Cotiza ahora</a>
+    <button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main id="inicio">
+
+<!-- ===== HERO: auto destacado ===== -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="tag">Nuevo en tienda</p>
+      <h1>Tu próximo auto, con garantía y financiamiento a tu medida</h1>
+      <p class="lead">Autos nuevos de las principales marcas chinas, con precios claros, cuotas flexibles y servicio técnico oficial.</p>
+      <div class="hero-cta">
+        <a href="#modelos" class="btn btn-accent">Ver modelos</a>
+        <a class="btn btn-ghost wa-link" data-msg="Hola, quiero información sobre el modelo destacado">Cotizar por WhatsApp</a>
+      </div>
+    </div>
+    <div class="hero-car">
+      <div class="car-stage"><img src="img/portada/suv-grafito.webp" alt="SUV gris grafito en estudio oscuro" width="1536" height="1024" fetchpriority="high"></div>
+      <div class="hero-spec">
+        <div><strong>SUV híbrido</strong><span>Modelo destacado</span></div>
+        <div><strong>Desde US$ 32,990</strong><span>Precio referencial</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section>
+  <div class="wrap callouts">
+    <a href="#financiamiento" class="callout">
+      <span class="ico" data-i="card"></span>
+      <div><strong>Financia tu auto con cuota inicial desde 10%</strong><span>Evaluación en 24 horas con bancos aliados</span></div>
+      <span class="arrow">→</span>
+    </a>
+    <a href="#postventa" class="callout">
+      <span class="ico" data-i="swap"></span>
+      <div><strong>Deja tu auto usado como parte de pago</strong><span>Tasación gratuita en tienda</span></div>
+      <span class="arrow">→</span>
+    </a>
+  </div>
+</section>
+
+<!-- ===== ASÍ FUNCIONA ===== -->
+<section class="sec" id="pasos">
+  <div class="wrap">
+    <h2>Así de fácil es estrenar</h2>
+    <p class="sub">Cuatro pasos, un solo asesor que te acompaña de principio a fin.</p>
+    <ol class="steps" id="steps"></ol>
+  </div>
+</section>
+
+<!-- ===== POR QUÉ ELEGIRNOS ===== -->
+<section class="sec alt">
+  <div class="wrap">
+    <h2>¿Por qué comprar en NOVARO?</h2>
+    <div class="feats" id="feats"></div>
+  </div>
+</section>
+
+<!-- ===== CATÁLOGO ===== -->
+<section class="sec" id="modelos">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <h2>Nuestros modelos</h2>
+        <p class="sub">15 modelos disponibles. Precios referenciales en dólares, sujetos a cambio.</p>
+      </div>
+      <div class="chips" id="chips" role="tablist" aria-label="Filtrar por tipo"></div>
+    </div>
+    <div class="catalog" id="catalog"></div>
+    <p class="note">Precios referenciales de ejemplo para la maqueta. Las fotos pueden variar según versión y color.</p>
+  </div>
+</section>
+
+<!-- ===== BANNERS DE SERVICIO ===== -->
+<section class="sec alt" id="financiamiento">
+  <div class="wrap banners">
+    <article class="banner b1">
+      <div><h2>Financiamiento</h2><p>Cuotas a 12, 24, 36 o 60 meses. Simula tu cuota con un asesor.</p></div>
+      <a class="round wa-link" data-msg="Hola, quiero simular un financiamiento" aria-label="Consultar financiamiento">→</a>
+    </article>
+    <article class="banner b2" id="postventa">
+      <div><h2>Servicio técnico y repuestos</h2><p>Mantenimientos con técnicos certificados y repuestos originales.</p></div>
+      <a class="round wa-link" data-msg="Hola, quiero agendar un mantenimiento" aria-label="Agendar mantenimiento">→</a>
+    </article>
+    <article class="banner b3">
+      <div><h2>Venta corporativa y flotas</h2><p>Condiciones especiales para empresas y taxis.</p></div>
+      <a class="round wa-link" data-msg="Hola, quiero información de venta corporativa" aria-label="Venta corporativa">→</a>
+    </article>
+  </div>
+</section>
+
+<!-- ===== TESTIMONIOS ===== -->
+<section class="sec">
+  <div class="wrap">
+    <h2>Clientes que ya estrenaron</h2>
+    <p class="sub">Testimonios de ejemplo: se reemplazarán por reseñas reales del cliente.</p>
+    <div class="cards3" id="testis"></div>
+  </div>
+</section>
+
+<!-- ===== DUDAS ===== -->
+<section class="sec">
+  <div class="wrap faq">
+    <div>
+      <h2>¿Aún tienes dudas?</h2>
+      <p>Revisa las preguntas frecuentes sobre garantía, financiamiento, documentos y entrega, o escríbenos directamente.</p>
+      <div class="hero-cta">
+        <a href="#contacto" class="btn btn-dark">Preguntas frecuentes</a>
+        <a class="btn btn-ghost wa-link" data-msg="Hola, tengo una consulta">Escríbenos</a>
+      </div>
+    </div>
+    <div class="faq-pic ph" data-ph="Foto: asesor atendiendo"></div>
+  </div>
+</section>
+
+<!-- ===== NOTICIAS ===== -->
+<section class="sec alt" id="noticias">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Últimas noticias</h2>
+      <a href="#noticias" class="link">Ver todas →</a>
+    </div>
+    <div class="cards3" id="blog"></div>
+  </div>
+</section>
+
+<!-- ===== UBICACIÓN ===== -->
+<section class="sec">
+  <div class="wrap near">
+    <div class="ph map" data-ph="Mapa de tiendas"></div>
+    <div>
+      <h2>Estamos cerca de ti</h2>
+      <p>Visita nuestro showroom, haz tu prueba de manejo y conoce los modelos en persona.</p>
+      <a href="#contacto" class="btn btn-accent">Ver tiendas y horarios</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ===== FOOTER ===== -->
+<footer class="foot" id="contacto">
+  <div class="wrap foot-grid">
+    <div>
+      <p class="logo"><img src="img/logo/novaro-logo-header.svg" alt="NOVARO" width="154" height="35"></p>
+      <p class="muted">Concesionario de autos nuevos de marcas chinas. Venta, financiamiento y postventa.</p>
+      <div class="social">
+        <a href="#" aria-label="Facebook">f</a><a href="#" aria-label="Instagram">ig</a><a href="#" aria-label="TikTok">tt</a><a href="#" aria-label="YouTube">yt</a>
+      </div>
+    </div>
+    <div><h4>Modelos</h4><a href="#modelos">SUV</a><a href="#modelos">Sedán</a><a href="#modelos">Hatchback</a><a href="#modelos">Pick-up</a></div>
+    <div><h4>Servicios</h4><a href="#financiamiento">Financiamiento</a><a href="#postventa">Servicio técnico</a><a href="#postventa">Repuestos</a><a href="#financiamiento">Venta corporativa</a></div>
+    <div><h4>Contacto</h4><p class="muted">Av. Principal 123, Ciudad</p><p class="muted">Tel. (01) 000 0000</p><p class="muted">ventas@cliente.com</p><p class="muted">Lun a Sáb, 9:00 a 19:00</p></div>
+  </div>
+  <div class="wrap legal"><span>© 2026 NOVARO. Todos los derechos reservados.</span><span><a href="#">Política de privacidad</a> · <a href="#">Libro de reclamaciones</a></span></div>
+</footer>
+
+<a class="wa-float wa-link" data-msg="Hola, quiero más información" aria-label="Escríbenos por WhatsApp"></a>
+
+<script src="app.js"></script>
+</body>
+</html>
