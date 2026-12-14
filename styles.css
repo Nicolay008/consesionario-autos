@@ -53,6 +53,9 @@ p{margin:0}
 .btn-line{border-color:var(--line);color:var(--dark)}
 a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 
+/* Aviso de concepto (portfolio) */
+.concept{background:#0d0d0f;color:#c7ccd4;font-size:12px;text-align:center;padding:6px 16px;border-bottom:1px solid #2c3038}
+
 /* Header */
 .top{position:sticky;top:0;z-index:20;background:var(--dark);color:#fff}
 .bar{display:flex;align-items:center;gap:var(--s3);height:72px}
