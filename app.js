@@ -273,6 +273,39 @@ heroCar.addEventListener('mouseleave', () => go(heroI));
 showHero(0);
 restart();
 
+// Apoya el auto sobre el piso del estudio. El fondo usa "cover", así que el piso cambia de
+// altura según la pantalla: primero movemos el fondo para que el piso quede bajo las ruedas,
+// y si el fondo ya no puede moverse más (dejaría un borde vacío), movemos el auto lo que falte.
+const STUDIO = { w: 1672, h: 941, floor: 0.74 };   // floor: altura del piso en la foto (0 a 1)
+const WHEELS = 0.865;                              // dónde tocan las ruedas dentro de la foto del auto
+const stage = document.getElementById('heroLink');
+const mobile = matchMedia('(max-width: 860px)');
+const placeCar = () => {
+  stage.style.transform = '';
+  if (mobile.matches) {
+    // En móvil el estudio va solo detrás del auto (CSS), con el piso a la altura de las ruedas
+    const w = stage.clientWidth, h = stage.clientHeight;
+    const sc = Math.max(w / STUDIO.w, h / STUDIO.h), bh = STUDIO.h * sc;
+    const y = Math.min(0, Math.max(h - bh, h * WHEELS - STUDIO.floor * bh));
+    stage.style.setProperty('--bgy', `${Math.round(y)}px`);
+    heroCar.style.backgroundPositionY = '';
+    return;
+  }
+  const hr = heroCar.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+  const scale = Math.max(hr.width / STUDIO.w, hr.height / STUDIO.h);
+  const bgH = STUDIO.h * scale;
+  const wheelsY = sr.top - hr.top + sr.height * WHEELS;
+  const wanted = wheelsY - STUDIO.floor * bgH;                  // posición ideal del fondo
+  const bgY = Math.min(0, Math.max(hr.height - bgH, wanted));   // sin dejar bordes vacíos
+  heroCar.style.backgroundPositionY = `${Math.round(bgY)}px`;
+  const rest = Math.round(bgY - wanted);
+  if (rest) stage.style.transform = `translateY(${rest}px)`;
+};
+addEventListener('resize', placeCar);
+mobile.addEventListener('change', placeCar);
+addEventListener('load', placeCar);
+placeCar();
+
 /* ---------- Preguntas frecuentes ---------- */
 const faqs = [
   ['¿Qué garantía tienen los autos?', 'Todos los autos nuevos tienen garantía de fábrica de hasta 5 años o 150,000 km, según el modelo. La mantienes haciendo los mantenimientos en un taller autorizado.'],

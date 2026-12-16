@@ -312,8 +312,9 @@ label.field input{display:block;width:100%;margin-top:10px;accent-color:var(--da
   .hero-grid,.faq,.near,.ficha{grid-template-columns:minmax(0,1fr)}
   .faq-pic{position:static}
   /* Hero en móvil: título, luego el auto, luego el texto y los botones */
-  .hero{background-position:70% center}
-  .hero::before{background:linear-gradient(180deg,rgba(12,12,14,.85) 0%,rgba(12,12,14,.35) 45%,rgba(12,12,14,.9) 100%)}
+  .hero{background:#0c0c0e}
+  .hero::before{display:none}
+  .hero-stage::before{content:"";position:absolute;inset:0;background:url(img/hero/estudio.webp) 65% var(--bgy,0)/cover no-repeat;-webkit-mask:radial-gradient(75% 70% at 50% 55%,#000 55%,transparent);mask:radial-gradient(75% 70% at 50% 55%,#000 55%,transparent)}
   .hero-grid{gap:0;min-height:0;padding-top:var(--s3)}
   .hero-copy{display:contents}
   .eyebrow{order:1;font-size:12px}
