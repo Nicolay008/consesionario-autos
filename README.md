@@ -18,6 +18,7 @@ Abre `index.html` en el navegador, o sírvela con cualquier servidor estático.
 | Tasas del simulador de cuotas | `TASA` (estándar) y `PROMO` (tasas preferenciales por modelo) en `app.js` |
 | Hero (modelos, textos de fondo y datos) | Arreglo `HERO` en `app.js`; autos recortados y fondo de estudio en `img/hero/` |
 | Fotos de los servicios | `img/portada/` y `img/fotos/` (sección "Servicios NOVARO" en `index.html`) |
+| Favicon e íconos | `favicon.*`, `favicon-*.png`, `apple-touch-icon.png` y `site.webmanifest` en la raíz (también es el avatar del chat de WhatsApp) |
 | Favoritos | Se guardan en el navegador (`localStorage`, clave `novaro:favoritos`) |
 | Comparador | Hasta 3 modelos; link directo `#comparar/<img>,<img>` |
 | Fotos de testimonios, noticias y asesoría | `img/fotos/` |

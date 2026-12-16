@@ -25,7 +25,7 @@ const WA_TITLES = {
   reclamo: 'Registro de reclamo',
   empresas: 'Solicitud de propuesta corporativa'
 };
-const NOVARO_MARK = '<svg viewBox="0 0 80 78" aria-hidden="true"><path fill="#FF9500" d="M62 5h6l8 7v54l-9 7h-8z"/><path fill="#fff" fill-rule="evenodd" d="M3 5h19l30 36V5h13v68H49L19 37v36H3z M20 20l4-3 8 10-4 3z M34 37l4-3 8 10-4 3z"/></svg>';
+const NOVARO_MARK = '<img src="favicon-192.png" alt="" width="44" height="44">';
 // Formato de WhatsApp: *negrita*
 const waFormat = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
   .replace(/\*([^*\n]+)\*/g, '<b>$1</b>');

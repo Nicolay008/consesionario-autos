@@ -488,8 +488,8 @@ label.field input{display:block;width:100%;margin-top:10px;accent-color:var(--da
 .wa-chat-head{display:flex;align-items:center;gap:12px;background:#075e54;color:#fff;padding:12px 16px}
 .wa-chat-head b{font-size:16px}
 .wa-chat-head small{display:block;opacity:.85;font-size:13px;min-height:1.2em}
-.wa-av{flex:none;width:44px;height:44px;border-radius:50%;background:#1b1e23;display:grid;place-items:center}
-.wa-av svg{width:26px;height:26px}
+.wa-av{flex:none;width:44px;height:44px;border-radius:50%;overflow:hidden;background:#17191e}
+.wa-av img{width:100%;height:100%;display:block}
 .wa-chat-body{background:#efe7dc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' fill='none' stroke='%23d9d0c3' stroke-width='1.4'%3E%3Ccircle cx='24' cy='26' r='9'/%3E%3Cpath d='M19 26c2 3 5 5 8 5'/%3E%3Cpath d='M70 18l14 6-14 6 3-6z'/%3E%3Crect x='112' y='14' width='24' height='18' rx='3'/%3E%3Cpath d='M116 20h16M116 25h10'/%3E%3Cpath d='M18 92h26l-3-8h-20z'/%3E%3Ccircle cx='24' cy='94' r='3'/%3E%3Ccircle cx='38' cy='94' r='3'/%3E%3Ccircle cx='86' cy='84' r='8'/%3E%3Cpath d='M86 76v-3M86 95v-3M78 84h-3M97 84h-3'/%3E%3Cpath d='M124 78l18 8-18 8 4-8z'/%3E%3Crect x='14' y='126' width='20' height='24' rx='3'/%3E%3Cpath d='M18 133h12M18 138h12M18 143h8'/%3E%3Ccircle cx='76' cy='138' r='10'/%3E%3Cpath d='M72 138l3 3 5-6'/%3E%3Cpath d='M118 132c6-6 16-6 22 0M122 138c4-4 10-4 14 0'/%3E%3C/svg%3E") 0 0/160px 160px;padding:18px 16px 20px;min-height:150px;display:flex;flex-direction:column;justify-content:flex-start}
 .wa-typing{align-self:flex-end;display:flex;gap:4px;background:#d9fdd3;border-radius:14px 0 14px 14px;padding:12px 14px;box-shadow:0 1px 1px rgba(0,0,0,.1)}
 .wa-typing[hidden]{display:none}
