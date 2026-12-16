@@ -61,6 +61,31 @@
     <div class="hero-price"><span>Desde</span><strong id="heroPrice">US$ 37,990</strong></div>
   </div>
 </section>
+
+<!-- ===== CATÁLOGO ===== -->
+<section class="sec" id="modelos">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <h2>Nuestros modelos</h2>
+        <p class="sub"><span id="catCount" aria-live="polite">15 modelos disponibles</span>. Precios referenciales en dólares, sujetos a cambio.</p>
+      </div>
+    </div>
+    <div class="cat-tools">
+      <div class="chips" id="chips" role="tablist" aria-label="Filtrar por tipo"></div>
+      <div class="cat-selects">
+        <label class="sel"><span>Marca</span><select id="fBrand"></select></label>
+        <label class="sel"><span>Motor</span><select id="fFuel"></select></label>
+        <label class="sel"><span>Precio</span><select id="fPrice"></select></label>
+        <label class="sel"><span>Ordenar por</span><select id="fSort"></select></label>
+        <button class="cat-clear" id="fClear" type="button" hidden>Limpiar filtros</button>
+      </div>
+    </div>
+    <div class="catalog" id="catalog"></div>
+    <p class="note">Las fotos pueden variar según versión y color.</p>
+  </div>
+</section>
+
 <section>
   <div class="wrap callouts">
     <a href="#financiamiento" class="callout">
@@ -73,21 +98,6 @@
       <div><strong>Deja tu auto usado como parte de pago</strong><span>Tasación gratuita en tienda</span></div>
       <span class="arrow">→</span>
     </a>
-  </div>
-</section>
-
-<!-- ===== CATÁLOGO ===== -->
-<section class="sec" id="modelos">
-  <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <h2>Nuestros modelos</h2>
-        <p class="sub"><span id="catCount">15 modelos disponibles</span>. Precios referenciales en dólares, sujetos a cambio.</p>
-      </div>
-      <div class="chips" id="chips" role="tablist" aria-label="Filtrar por tipo"></div>
-    </div>
-    <div class="catalog" id="catalog"></div>
-    <p class="note">Las fotos pueden variar según versión y color.</p>
   </div>
 </section>
 
@@ -110,19 +120,38 @@
 
 <!-- ===== BANNERS DE SERVICIO ===== -->
 <section class="sec alt" id="financiamiento">
-  <div class="wrap banners">
-    <article class="banner b1">
-      <div><h2>Financiamiento</h2><p>Cuotas a 12, 24, 36 o 60 meses. Simula tu cuota con un asesor.</p></div>
-      <a class="round wa-link" data-msg="Hola, quiero simular un financiamiento" aria-label="Consultar financiamiento">→</a>
-    </article>
-    <article class="banner b2" id="postventa">
-      <div><h2>Servicio técnico y repuestos</h2><p>Mantenimientos con técnicos certificados y repuestos originales.</p></div>
-      <a class="round wa-link" data-msg="Hola, quiero agendar un mantenimiento" aria-label="Agendar mantenimiento">→</a>
-    </article>
-    <article class="banner b3">
-      <div><h2>Venta corporativa y flotas</h2><p>Condiciones especiales para empresas y taxis.</p></div>
-      <a class="round wa-link" data-msg="Hola, quiero información de venta corporativa" aria-label="Venta corporativa">→</a>
-    </article>
+  <div class="wrap">
+    <h2>Servicios NOVARO</h2>
+    <p class="sub">Te acompañamos antes, durante y después de la compra.</p>
+    <div class="services">
+      <article class="svc">
+        <div class="svc-pic"><img src="img/portada/sedan-plateado.webp" alt="Sedán plateado en el showroom" width="1536" height="1024" loading="lazy" decoding="async"></div>
+        <div class="svc-body">
+          <span class="svc-k">Financiamiento</span>
+          <h3>Cuotas a tu medida</h3>
+          <p>Crédito vehicular de 12 a 60 meses con bancos aliados y tasas preferenciales en modelos seleccionados.</p>
+          <a class="svc-link" href="#modelos">Simula tu cuota en cualquier modelo <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+      <article class="svc" id="postventa">
+        <div class="svc-pic"><img src="img/fotos/noticia-mantenimiento.webp" alt="Técnico revisando el motor de un auto en el taller" width="1672" height="941" loading="lazy" decoding="async"></div>
+        <div class="svc-body">
+          <span class="svc-k">Postventa</span>
+          <h3>Servicio técnico y repuestos</h3>
+          <p>Mantenimientos con técnicos certificados por marca y repuestos originales en stock.</p>
+          <a class="svc-link wa-link" data-msg="Hola, quiero agendar un mantenimiento">Agenda tu mantenimiento <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+      <article class="svc">
+        <div class="svc-pic"><img src="img/portada/suv-grafito.webp" alt="SUV gris grafito en un estudio oscuro" width="1536" height="1024" loading="lazy" decoding="async"></div>
+        <div class="svc-body">
+          <span class="svc-k">Empresas</span>
+          <h3>Venta corporativa y flotas</h3>
+          <p>Condiciones especiales para empresas, flotas y taxis, con un asesor dedicado.</p>
+          <a class="svc-link wa-link" data-msg="Hola, quiero información de venta corporativa">Solicita una propuesta <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+    </div>
   </div>
 </section>
 
@@ -190,6 +219,11 @@
 
 <dialog class="dlg" id="ficha" aria-labelledby="fichaTitle"></dialog>
 
+<div class="cmp-bar" id="cmpBar" hidden role="region" aria-label="Comparador de modelos">
+  <ul class="cmp-slots"></ul>
+  <div class="cmp-ctas"><button class="cmp-clear" type="button">Limpiar</button><a class="btn btn-accent cmp-go" href="#modelos">Comparar</a></div>
+  <p class="cmp-msg" role="status" hidden></p>
+</div>
 <a class="wa-float wa-link" data-msg="Hola, quiero más información" aria-label="Escríbenos por WhatsApp"></a>
 
 <script src="app.js"></script>

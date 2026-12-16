@@ -17,7 +17,9 @@ Abre `index.html` en el navegador, o sírvela con cualquier servidor estático.
 | Colores y ficha técnica de cada modelo | Objeto `DETAILS` en `app.js` (la clave es el `img` del modelo) |
 | Tasas del simulador de cuotas | `TASA` (estándar) y `PROMO` (tasas preferenciales por modelo) en `app.js` |
 | Hero (modelos, textos de fondo y datos) | Arreglo `HERO` en `app.js`; autos recortados y fondo de estudio en `img/hero/` |
-| Foto del banner de financiamiento | `img/portada/` |
+| Fotos de los servicios | `img/portada/` y `img/fotos/` (sección "Servicios NOVARO" en `index.html`) |
+| Favoritos | Se guardan en el navegador (`localStorage`, clave `novaro:favoritos`) |
+| Comparador | Hasta 3 modelos; link directo `#comparar/<img>,<img>` |
 | Fotos de testimonios, noticias y asesoría | `img/fotos/` |
 | Logo | `img/logo/novaro-logo-header.svg` |
 
