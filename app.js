@@ -63,31 +63,80 @@ const models = [
   { brand: 'Jetour',     name: 'Dashing',        type: 'suv',    price: 27490, tag: 'Nuevo',     img: 'jetour-dashing' },
   { brand: 'GAC',        name: 'GS3',            type: 'suv',    price: 19990, tag: '',          img: 'gac-gs3' }
 ];
+
+/* ---------- Colores y ficha técnica referencial por modelo ----------
+   colors: [nombre, hex]. specs: [motor, transmisión, dato extra]
+   La clave es el campo img del modelo. */
+const C = {
+  blanco: ['Blanco', '#f4f4f2'], negro: ['Negro', '#16171a'], gris: ['Gris grafito', '#4a4e55'],
+  plata: ['Plata', '#b9bcc1'], rojo: ['Rojo', '#a3161c'], azul: ['Azul', '#1f3f73']
+};
+const DETAILS = {
+  'byd-dolphin':        { colors: [['Azul surf', '#2f7f9a'], C.blanco, ['Rosa coral', '#d98a86'], C.gris], specs: ['Eléctrico 70 kW', 'Automática', 'Autonomía hasta 340 km'] },
+  'byd-seal':           { colors: [['Plata ártico', '#c9ccd1'], ['Azul océano', '#26364f'], C.negro, C.blanco], specs: ['Eléctrico 230 kW', 'Automática', 'Autonomía hasta 570 km'] },
+  'byd-song-plus-dm-i': { colors: [C.gris, C.blanco, ['Azul cobalto', '#24406b'], C.negro, ['Rojo granate', '#6e1b22']], specs: ['Híbrido enchufable 1.5L', 'e-CVT', 'Hasta 100 km en modo eléctrico'] },
+  'chery-tiggo-4-pro':  { colors: [C.blanco, C.gris, C.rojo, C.azul], specs: ['Gasolina 1.5L', 'CVT', 'Tracción 4x2'] },
+  'chery-tiggo-7-pro':  { colors: [C.plata, C.negro, C.blanco, ['Azul noche', '#1d2b45']], specs: ['Gasolina 1.5T', 'CVT', 'Tracción 4x2'] },
+  'geely-coolray':      { colors: [C.blanco, C.gris, ['Rojo deportivo', '#b3121c'], ['Azul celeste', '#3a78b5']], specs: ['Gasolina 1.5T', 'Doble embrague 7 vel.', 'Tracción 4x2'] },
+  'geely-emgrand':      { colors: [C.plata, C.blanco, C.negro, C.rojo], specs: ['Gasolina 1.5L', 'CVT', 'Maletera de 465 L'] },
+  'mg-zs':              { colors: [C.blanco, ['Azul eléctrico', '#1d4fa3'], C.rojo, C.plata], specs: ['Gasolina 1.5L', 'CVT', 'Tracción 4x2'] },
+  'mg-mg5':             { colors: [C.plata, C.blanco, C.negro, ['Azul zafiro', '#1e3a6e']], specs: ['Gasolina 1.5L', 'CVT', 'Maletera de 401 L'] },
+  'changan-cs55-plus':  { colors: [C.gris, C.blanco, C.azul, C.negro], specs: ['Gasolina 1.5T', 'Doble embrague 7 vel.', 'Tracción 4x2'] },
+  'haval-jolion':       { colors: [C.blanco, ['Verde salvia', '#6f8a7a'], C.gris, C.negro], specs: ['Híbrido 1.5L HEV', 'DHT automática', 'Tracción 4x2'] },
+  'great-wall-poer':    { colors: [C.blanco, C.plata, C.negro, ['Verde militar', '#4b5440']], specs: ['Diésel 2.0T', 'Manual 6 vel.', 'Tracción 4x4'] },
+  'jac-t8':             { colors: [C.blanco, C.plata, C.gris, C.rojo], specs: ['Diésel 2.0T', 'Manual 6 vel.', 'Tracción 4x4'] },
+  'jetour-dashing':     { colors: [C.gris, C.blanco, ['Azul hielo', '#9fc3d8'], C.negro], specs: ['Gasolina 1.5T', 'Doble embrague 7 vel.', 'Tracción 4x2'] },
+  'gac-gs3':            { colors: [C.blanco, C.plata, ['Naranja atardecer', '#d66a2c'], C.negro], specs: ['Gasolina 1.5T', 'Doble embrague 7 vel.', 'Tracción 4x2'] }
+};
+const slug = m => m.img;
+
 const TYPES = { all: 'Todos', suv: 'SUV', sedan: 'Sedán', hatch: 'Hatchback', pickup: 'Pick-up' };
 const fmt = n => 'US$ ' + n.toLocaleString('en-US');
+
+const swatches = (colors, big) => colors.map(([n, hex], i) =>
+  `<span class="sw" style="--c:${hex}" data-name="${n}"${big ? ` role="radio" tabindex="${i ? -1 : 0}" aria-checked="${!i}" aria-label="${n}"` : ''}></span>`).join('');
 
 const renderCatalog = filter => {
   document.getElementById('catalog').innerHTML = models
     .filter(m => filter === 'all' || m.type === filter)
     .map(m => {
       const full = `${m.brand} ${m.name}`;
+      const { colors } = DETAILS[m.img];
       return `<article class="car">
-        <div class="car-pic">
+        <a class="car-pic" href="#modelo/${slug(m)}" aria-label="Ver ficha del ${full}">
           ${m.tag ? `<span class="badge">${m.tag}</span>` : ''}
           <img src="img/catalogo/${m.img}.webp" alt="${full}" width="900" height="600" loading="lazy" decoding="async">
-        </div>
+        </a>
         <div class="car-body">
           <span class="car-brand">${m.brand} · ${TYPES[m.type]}</span>
           <h3>${full}</h3>
+          <div class="car-colors" aria-label="${colors.length} colores disponibles: ${colors.map(c => c[0]).join(', ')}">
+            <span class="sws" aria-hidden="true">${swatches(colors)}</span>
+            <span class="sw-label">${colors.length} colores</span>
+          </div>
           <p class="car-price">Precio referencial desde<b>${fmt(m.price)}</b></p>
           <div class="car-actions">
-            <a class="btn btn-line" href="#modelos">Ver modelo</a>
+            <a class="btn btn-line" href="#modelo/${slug(m)}">Ver modelo</a>
             <a class="btn btn-dark" href="${wa(`Hola, quiero cotizar el ${full}`)}" target="_blank" rel="noopener">Cotizar por WhatsApp</a>
           </div>
         </div>
       </article>`;
     }).join('');
 };
+
+// En la tarjeta: al pasar el mouse por un color, la etiqueta muestra su nombre
+const catalogEl = document.getElementById('catalog');
+catalogEl.addEventListener('mouseover', e => {
+  const sw = e.target.closest('.car-colors .sw');
+  if (!sw) return;
+  const box = sw.closest('.car-colors');
+  box.querySelector('.sw-label').textContent = sw.dataset.name;
+});
+catalogEl.addEventListener('mouseout', e => {
+  const box = e.target.closest('.car-colors');
+  if (!box || box.contains(e.relatedTarget)) return;
+  box.querySelector('.sw-label').textContent = `${box.querySelectorAll('.sw').length} colores`;
+});
 
 const chips = document.getElementById('chips');
 chips.innerHTML = Object.entries(TYPES).map(([k, v]) =>
@@ -102,22 +151,22 @@ renderCatalog('all');
 
 /* ---------- Testimonios (de ejemplo) ---------- */
 const testis = [
-  ['Compra de SUV', 'Todo el proceso fue claro, desde la cotización hasta la entrega.', 'Cliente de ejemplo, Lima'],
-  ['Financiamiento', 'Me aprobaron el crédito rápido y la cuota se ajustó a lo que buscaba.', 'Cliente de ejemplo, Arequipa'],
-  ['Servicio técnico', 'Hago mis mantenimientos aquí y siempre cumplen con los tiempos.', 'Cliente de ejemplo, Trujillo']
+  ['Compra de SUV', 'Todo el proceso fue claro, desde la cotización hasta la entrega.', 'Cliente de ejemplo, Lima', 'testimonio-compra-suv', 'Pareja recibiendo las llaves de su SUV'],
+  ['Financiamiento', 'Me aprobaron el crédito rápido y la cuota se ajustó a lo que buscaba.', 'Cliente de ejemplo, Arequipa', 'testimonio-financiamiento', 'Clienta sonriendo en el showroom'],
+  ['Servicio técnico', 'Hago mis mantenimientos aquí y siempre cumplen con los tiempos.', 'Cliente de ejemplo, Trujillo', 'testimonio-servicio-tecnico', 'Cliente en el taller de servicio técnico']
 ];
-document.getElementById('testis').innerHTML = testis.map(([l, q, n]) =>
-  `<article class="testi"><div class="ph" data-ph="Foto o video del cliente"><span class="play">▶</span></div>
+document.getElementById('testis').innerHTML = testis.map(([l, q, n, img, alt]) =>
+  `<article class="testi"><div class="pic"><img src="img/fotos/${img}.webp" alt="${alt}" width="1672" height="941" loading="lazy" decoding="async"></div>
    <div class="t"><span class="lbl">${l}</span><q>${q}</q><small>${n}</small></div></article>`).join('');
 
 /* ---------- Noticias ---------- */
 const posts = [
-  ['Guía', '¿Eléctrico, híbrido o gasolina? Cómo elegir tu próximo auto', 'Comparamos costos de uso, autonomía y mantenimiento para que decidas mejor.', '10 dic 2026'],
-  ['Postventa', 'Cada cuánto hacer el mantenimiento de tu auto nuevo', 'Lo que incluye cada servicio y cómo cuidar tu garantía.', '02 dic 2026'],
-  ['Novedades', 'Llegan nuevos SUV híbridos a nuestro showroom', 'Conoce las versiones, equipamiento y precios de lanzamiento.', '25 nov 2026']
+  ['Guía', '¿Eléctrico, híbrido o gasolina? Cómo elegir tu próximo auto', 'Comparamos costos de uso, autonomía y mantenimiento para que decidas mejor.', '10 dic 2026', 'noticia-electricos', 'SUV eléctrico cargando en la tienda'],
+  ['Postventa', 'Cada cuánto hacer el mantenimiento de tu auto nuevo', 'Lo que incluye cada servicio y cómo cuidar tu garantía.', '02 dic 2026', 'noticia-mantenimiento', 'Técnico revisando el motor de un auto'],
+  ['Novedades', 'Llegan nuevos SUV híbridos a nuestro showroom', 'Conoce las versiones, equipamiento y precios de lanzamiento.', '25 nov 2026', 'noticia-suv-hibridos', 'SUV híbridos en el showroom']
 ];
-document.getElementById('blog').innerHTML = posts.map(([c, t, d, f]) =>
-  `<article class="post"><div class="ph" data-ph="Imagen del artículo"></div>
+document.getElementById('blog').innerHTML = posts.map(([c, t, d, f, img, alt]) =>
+  `<article class="post"><div class="pic"><img src="img/fotos/${img}.webp" alt="${alt}" width="1672" height="941" loading="lazy" decoding="async"></div>
    <div class="t"><span class="cat">${c}</span><h3>${t}</h3><p>${d}</p>
    <div class="meta"><span>${f}</span><a href="#noticias">Leer más →</a></div></div></article>`).join('');
 
@@ -171,6 +220,84 @@ heroCar.addEventListener('mouseenter', () => clearInterval(timer));
 heroCar.addEventListener('mouseleave', restart);
 showHero(0);
 restart();
+
+/* ---------- Ficha de modelo (ventana sobre la página) ----------
+   Se abre con enlaces #modelo/<img>, así cada ficha tiene su propio link. */
+const dlg = document.getElementById('ficha');
+let lastFocus = null;
+const openFicha = id => {
+  const m = models.find(x => slug(x) === id);
+  if (!m) return;
+  const d = DETAILS[m.img];
+  const full = `${m.brand} ${m.name}`;
+  const cuota = Math.ceil(m.price * 0.9 / 60);
+  dlg.innerHTML = `
+    <button class="dlg-close" aria-label="Cerrar ficha">×</button>
+    <div class="ficha">
+      <div class="ficha-pic">
+        ${m.tag ? `<span class="badge">${m.tag}</span>` : ''}
+        <img src="img/catalogo/${m.img}.webp" alt="${full}" width="900" height="600">
+      </div>
+      <div class="ficha-info">
+        <span class="car-brand">${m.brand} · ${TYPES[m.type]}</span>
+        <h2 id="fichaTitle" tabindex="-1">${full}</h2>
+        <p class="ficha-price">Precio referencial desde <b>${fmt(m.price)}</b>
+          <span>o desde ${fmt(cuota)} al mes con 10% de inicial a 60 meses*</span></p>
+        <dl class="specs">
+          <div><dt>Motor</dt><dd>${d.specs[0]}</dd></div>
+          <div><dt>Transmisión</dt><dd>${d.specs[1]}</dd></div>
+          <div><dt>Destacado</dt><dd>${d.specs[2]}</dd></div>
+          <div><dt>Garantía</dt><dd>Hasta 5 años o 150,000 km</dd></div>
+        </dl>
+        <div class="ficha-colors">
+          <p>Color: <strong id="colorName">${d.colors[0][0]}</strong></p>
+          <div class="sws big" role="radiogroup" aria-label="Colores disponibles">${swatches(d.colors, true)}</div>
+        </div>
+        <div class="ficha-cta">
+          <a class="btn btn-accent" id="fichaWa" target="_blank" rel="noopener">Cotizar este color</a>
+          <a class="btn btn-line" target="_blank" rel="noopener" href="${wa(`Hola, quiero agendar una prueba de manejo del ${full}`)}">Agendar prueba de manejo</a>
+        </div>
+        <p class="note">*Cuota referencial sin considerar seguros ni intereses. Ficha y colores de ejemplo; pueden variar según versión.</p>
+      </div>
+    </div>`;
+  const setColor = sw => {
+    dlg.querySelectorAll('.sws.big .sw').forEach(s => {
+      const on = s === sw;
+      s.setAttribute('aria-checked', on);
+      s.tabIndex = on ? 0 : -1;
+    });
+    dlg.querySelector('#colorName').textContent = sw.dataset.name;
+    dlg.querySelector('#fichaWa').href = wa(`Hola, quiero cotizar el ${full} en color ${sw.dataset.name}`);
+  };
+  const group = dlg.querySelector('.sws.big');
+  setColor(group.firstElementChild);
+  group.addEventListener('click', e => { const sw = e.target.closest('.sw'); if (sw) setColor(sw); });
+  group.addEventListener('keydown', e => {
+    const all = [...group.children], i = all.indexOf(document.activeElement);
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (step === undefined || i < 0) return;
+    e.preventDefault();
+    const next = all[(i + step + all.length) % all.length];
+    setColor(next); next.focus();
+  });
+  dlg.querySelector('.dlg-close').addEventListener('click', () => closeFicha());
+  if (!dlg.open) { lastFocus = document.activeElement; dlg.showModal(); }
+  dlg.querySelector('#fichaTitle').focus();
+};
+const closeFicha = () => {
+  if (dlg.open) dlg.close();
+};
+dlg.addEventListener('close', () => {
+  if (location.hash.startsWith('#modelo/')) history.replaceState(null, '', '#modelos');
+  if (lastFocus) lastFocus.focus({ preventScroll: true });
+});
+dlg.addEventListener('click', e => { if (e.target === dlg) closeFicha(); });
+const fromHash = () => {
+  const m = location.hash.match(/^#modelo\/(.+)$/);
+  if (m) openFicha(decodeURIComponent(m[1])); else closeFicha();
+};
+window.addEventListener('hashchange', fromHash);
+fromHash();
 
 /* ---------- Menú móvil ---------- */
 const burger = document.getElementById('burger'), nav = document.getElementById('nav');
