@@ -7,35 +7,87 @@
    ========================================================= */
 const WHATSAPP = '';
 
-const wa = msg => WHATSAPP
+// origen: consulta | cotizacion | manejo | postventa | visita | reclamo | empresas (cambia el título de la vista previa)
+const wa = (msg, origen = 'consulta') => WHATSAPP
   ? `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`
-  : `#whatsapp-demo?${encodeURIComponent(msg)}`;
+  : `#whatsapp-demo?${origen}&${encodeURIComponent(msg)}`;
 
 // Modo demostración: en vez de escribir a un número de ejemplo, avisa qué pasaría
+/* ---------- Vista previa de WhatsApp (modo demostración) ----------
+   Un solo componente para toda la web: muestra el mensaje como lo vería
+   el asesor en WhatsApp, con escritura animada, doble check y copiar. */
+const WA_TITLES = {
+  consulta: 'Vista previa de tu consulta',
+  cotizacion: 'Vista previa de tu cotización',
+  manejo: 'Solicitud de prueba de manejo',
+  postventa: 'Solicitud de mantenimiento',
+  visita: 'Solicitud de visita a tienda',
+  reclamo: 'Registro de reclamo',
+  empresas: 'Solicitud de propuesta corporativa'
+};
+const NOVARO_MARK = '<img src="favicon-192.png" alt="" width="44" height="44">';
+// Formato de WhatsApp: *negrita*
+const waFormat = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+  .replace(/\*([^*\n]+)\*/g, '<b>$1</b>');
 if (!WHATSAPP) {
   const demo = document.createElement('dialog');
   demo.className = 'wa-demo'; demo.setAttribute('aria-labelledby', 'waDemoTitle');
   demo.innerHTML = `<button class="dlg-close" type="button" aria-label="Cerrar">×</button>
-    <span class="wa-demo-tag">Modo demostración</span>
-    <h2 id="waDemoTitle">Así recibirá el asesor comercial la solicitud de cotización del cliente.</h2>
+    <span class="wa-demo-tag"><i></i>Modo demostración</span>
+    <div><h2 id="waDemoTitle"></h2><p class="wa-demo-sub">Así se verá tu mensaje en WhatsApp.</p></div>
     <div class="wa-chat">
-      <div class="wa-chat-head"><span class="wa-av">N</span><div><b>NOVARO · Ventas</b><small>WhatsApp Business</small></div></div>
-      <div class="wa-chat-body"><p class="wa-bubble"><span class="wa-msg"></span><time></time></p></div>
+      <div class="wa-chat-head"><span class="wa-av">${NOVARO_MARK}</span><div><b>NOVARO · Ventas</b><small class="wa-status">WhatsApp Business</small></div></div>
+      <div class="wa-chat-body" aria-live="polite">
+        <div class="wa-typing" aria-label="Escribiendo"><span></span><span></span><span></span></div>
+        <div class="wa-bubble" hidden><div class="wa-msg"></div><div class="wa-meta"><time></time>
+          <svg class="wa-ticks" viewBox="0 0 18 12" aria-label="Enviado y leído"><path class="t1" d="M1 6.5l3.2 3.2L10.5 2.5"/><path class="t2" d="M7 9.7l.9.9L16.5 2.5"/></svg></div></div>
+      </div>
     </div>
-    <p class="wa-demo-note">En la web publicada, este botón abre WhatsApp con este mensaje listo para enviar a la tienda.</p>
-    <button class="btn btn-dark wa-demo-ok" type="button">Entendido</button>`;
+    <p class="wa-demo-note"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5M12 7.6v.1"/></svg>Esta demo no envía mensajes.</p>
+    <div class="wa-demo-btns">
+      <button class="btn btn-line wa-copy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>Copiar mensaje</span></button>
+      <button class="btn btn-dark wa-demo-ok" type="button">Entendido</button>
+    </div>
+    <a class="wa-demo-sign" href="https://www.sigoapps.com" target="_blank" rel="noopener">Desarrollado por SIGO</a>`;
   document.body.append(demo);
+  const $d = q => demo.querySelector(q);
+  let raw = '', tmrs = [];
+  const later = (fn, ms) => tmrs.push(setTimeout(fn, ms));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   demo.addEventListener('click', e => {
     if (e.target === demo || e.target.closest('.dlg-close, .wa-demo-ok')) demo.close();
+  });
+  demo.addEventListener('close', () => { tmrs.forEach(clearTimeout); tmrs = []; });
+  $d('.wa-copy').addEventListener('click', async () => {
+    const btn = $d('.wa-copy');
+    try { await navigator.clipboard.writeText(raw); }
+    catch { const t = document.createElement('textarea'); t.value = raw; demo.append(t); t.select(); document.execCommand('copy'); t.remove(); }
+    btn.classList.add('ok'); btn.querySelector('span').textContent = '¡Copiado!';
+    later(() => { btn.classList.remove('ok'); btn.querySelector('span').textContent = 'Copiar mensaje'; }, 2000);
   });
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="#whatsapp-demo"]');
     if (!a) return;
     e.preventDefault();
-    demo.querySelector('.wa-msg').textContent = decodeURIComponent(a.getAttribute('href').split('?')[1] || '');
-    demo.querySelector('time').textContent = new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+    const q = a.getAttribute('href').split('?')[1] || '';
+    const k = q.indexOf('&'), origen = q.slice(0, k), msg = decodeURIComponent(q.slice(k + 1));
+    raw = msg;
+    tmrs.forEach(clearTimeout); tmrs = [];
+    $d('#waDemoTitle').textContent = WA_TITLES[origen] || WA_TITLES.consulta;
+    $d('.wa-msg').innerHTML = waFormat(msg);
+    $d('time').textContent = new Date().toLocaleTimeString('es-PE', { hour: 'numeric', minute: '2-digit' });
+    const bub = $d('.wa-bubble'), typ = $d('.wa-typing'), st = $d('.wa-status');
+    const btn = $d('.wa-copy'); btn.classList.remove('ok'); btn.querySelector('span').textContent = 'Copiar mensaje';
+    bub.hidden = true; bub.className = 'wa-bubble'; typ.hidden = false; st.textContent = 'escribiendo…';
     demo.showModal();
-    demo.querySelector('.wa-demo-ok').focus();
+    $d('.wa-demo-ok').focus();
+    const show = () => {
+      typ.hidden = true; bub.hidden = false; st.textContent = 'WhatsApp Business';
+      requestAnimationFrame(() => bub.classList.add('in'));
+      later(() => bub.classList.add('sent'), reduce ? 0 : 450);
+      later(() => bub.classList.add('read'), reduce ? 0 : 1100);
+    };
+    reduce ? show() : later(show, 1100);
   });
 }
 
@@ -146,45 +198,153 @@ const fmt = n => 'US$ ' + n.toLocaleString('en-US');
 const swatches = (colors, big) => colors.map(([n, hex], i) =>
   `<span class="sw" style="--c:${hex}" data-name="${n}"${big ? ` role="radio" tabindex="${i ? -1 : 0}" aria-checked="${!i}" aria-label="${n}"` : ''}></span>`).join('');
 
-const renderCatalog = filter => {
-  const list = models.filter(m => filter === 'all' || m.type === filter);
-  document.getElementById('catCount').textContent = filter === 'all'
-    ? `${list.length} modelos disponibles`
-    : `${list.length} ${(list.length === 1 ? PLURAL[filter][0] : PLURAL[filter][1])} ${list.length === 1 ? 'disponible' : 'disponibles'}`;
-  document.getElementById('catalog').innerHTML = list
-    .map(m => {
-      const full = `${m.brand} ${m.name}`;
-      const { colors } = DETAILS[m.img];
-      return `<article class="car">
-        <a class="car-pic" href="#modelo/${slug(m)}" aria-label="Ver ficha del ${full}">
-          ${m.tag ? `<span class="badge">${m.tag}</span>` : ''}
-          <img src="img/catalogo/${m.img}.webp" alt="${full}" width="900" height="600" loading="lazy" decoding="async">
-        </a>
-        <div class="car-body">
-          <span class="car-brand">${m.brand} · ${TYPES[m.type]}</span>
-          <h3>${full}</h3>
-          <div class="car-colors" aria-label="${colors.length} colores disponibles: ${colors.map(c => c[0]).join(', ')}">
-            <span class="sws" aria-hidden="true">${swatches(colors)}</span>
-            <span class="sw-label">${colors.length} colores</span>
-          </div>
-          <p class="car-price"><span class="lg">Precio referencial desde</span><span class="sm">Desde</span><b>${fmt(m.price)}</b></p>
-          ${PROMO[m.img] ? `<span class="rate-tag">Tasa preferencial ${pct(PROMO[m.img])}</span>` : ''}
-          <div class="car-actions">
-            <a class="btn btn-line" href="#modelo/${slug(m)}">Ver modelo</a>
-            <a class="btn btn-dark" href="#cotizar/${slug(m)}">Cotizar</a>
-          </div>
-        </div>
-      </article>`;
-    }).join('');
+/* ---------- Catálogo: filtros, orden, favoritos y comparador ---------- */
+const FUELS = { electrico: 'Eléctrico', hibrido: 'Híbrido', gasolina: 'Gasolina', diesel: 'Diésel' };
+const fuelOf = m => { const t = DETAILS[m.img].specs[0]; return /^Eléc/.test(t) ? 'electrico' : /^Híb/.test(t) ? 'hibrido' : /^Diés/.test(t) ? 'diesel' : 'gasolina'; };
+const PRICES = { '': 'Todos', a: 'Hasta US$ 20,000', b: 'US$ 20,000 a 30,000', c: 'Más de US$ 30,000' };
+const inPrice = (m, k) => !k || (k === 'a' ? m.price <= 20000 : k === 'b' ? m.price > 20000 && m.price <= 30000 : m.price > 30000);
+const cuotaRef = m => simular(m.price, 20, 60, tasaDe(m)).cuota;
+const SORTS = {
+  dest:  ['Destacados', () => 0],
+  asc:   ['Precio: menor a mayor', (a, b) => a.price - b.price],
+  desc:  ['Precio: mayor a menor', (a, b) => b.price - a.price],
+  cuota: ['Cuota mensual más baja', (a, b) => cuotaRef(a) - cuotaRef(b)],
+  az:    ['Nombre (A-Z)', (a, b) => `${a.brand} ${a.name}`.localeCompare(`${b.brand} ${b.name}`)]
+};
+const st = { type: 'all', brand: '', fuel: '', price: '', sort: 'dest' };
+
+// Favoritos: se guardan solo en este navegador (localStorage)
+const FAV_KEY = 'novaro:favoritos';
+const favs = new Set((() => { try { return JSON.parse(localStorage.getItem(FAV_KEY)) || []; } catch { return []; } })());
+const saveFavs = () => { try { localStorage.setItem(FAV_KEY, JSON.stringify([...favs])); } catch {} };
+
+// Comparador: hasta 3 modelos
+const cmp = [];
+const CMP_MAX = 3;
+
+const heart = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.9 3.6 4.5 7.1 4.5c2 0 3.6 1.1 4.9 2.9 1.3-1.8 2.9-2.9 4.9-2.9 3.5 0 5.7 3.4 4.4 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>';
+
+const filtered = () => {
+  const list = models.filter(m =>
+    (st.type === 'all' || (st.type === 'fav' ? favs.has(m.img) : m.type === st.type)) &&
+    (!st.brand || m.brand === st.brand) && (!st.fuel || fuelOf(m) === st.fuel) && inPrice(m, st.price));
+  return st.sort === 'dest' ? list : [...list].sort(SORTS[st.sort][1]);
+};
+const countText = n => {
+  const extra = st.brand || st.fuel || st.price;
+  if (st.type === 'fav') return `${n} ${n === 1 ? 'favorito guardado' : 'favoritos guardados'}`;
+  if (st.type !== 'all' && !extra) return `${n} ${n === 1 ? PLURAL[st.type][0] : PLURAL[st.type][1]} ${n === 1 ? 'disponible' : 'disponibles'}`;
+  if (extra || st.type !== 'all') return `${n} ${n === 1 ? 'modelo encontrado' : 'modelos encontrados'}`;
+  return `${n} modelos disponibles`;
 };
 
-// En la tarjeta: al pasar el mouse por un color, la etiqueta muestra su nombre
+const renderCatalog = () => {
+  const list = filtered();
+  document.getElementById('catCount').textContent = countText(list.length);
+  const favChip = chips.querySelector('[data-k=fav] .n');
+  if (favChip) favChip.textContent = favs.size ? `(${favs.size})` : '';
+  const anyFilter = st.type !== 'all' || st.brand || st.fuel || st.price;
+  document.getElementById('fClear').hidden = !anyFilter;
+  if (!list.length) {
+    document.getElementById('catalog').innerHTML = st.type === 'fav' && !favs.size
+      ? `<div class="cat-empty"><span class="cat-empty-ico">${heart}</span><h3>Aún no tienes favoritos</h3><p>Toca el corazón de un modelo para guardarlo aquí. Se guardan en este navegador.</p></div>`
+      : `<div class="cat-empty"><h3>No encontramos modelos con estos filtros</h3><p>Prueba con otra marca, tipo de motor o rango de precio.</p><button class="btn btn-line" type="button" data-clear>Limpiar filtros</button></div>`;
+    return;
+  }
+  document.getElementById('catalog').innerHTML = list.map(m => {
+    const full = `${m.brand} ${m.name}`;
+    const { colors, specs } = DETAILS[m.img];
+    const fav = favs.has(m.img), inCmp = cmp.includes(m.img);
+    return `<article class="car">
+      <a class="car-pic" href="#modelo/${slug(m)}" aria-label="Ver ficha del ${full}">
+        ${m.tag ? `<span class="badge">${m.tag}</span>` : ''}
+        <img src="img/catalogo/${m.img}.webp" alt="${full}" width="900" height="600" loading="lazy" decoding="async">
+      </a>
+      <button class="fav" type="button" data-fav="${m.img}" aria-pressed="${fav}" aria-label="Guardar ${full} en favoritos">${heart}</button>
+      <div class="car-body">
+        <span class="car-brand">${m.brand} · ${TYPES[m.type]}</span>
+        <h3>${full}</h3>
+        <ul class="car-specs"><li>${specs[0]}</li><li>${specs[1]}</li></ul>
+        <div class="car-colors" aria-label="${colors.length} colores disponibles: ${colors.map(c => c[0]).join(', ')}">
+          <span class="sws" aria-hidden="true">${swatches(colors)}</span>
+          <span class="sw-label">${colors.length} colores</span>
+        </div>
+        <div class="car-price-row">
+          <p class="car-price"><span class="lg">Precio referencial desde</span><span class="sm">Desde</span><b>${fmt(m.price)}</b></p>
+          <p class="car-cuota"><b>${fmt(Math.round(cuotaRef(m)))}</b>/mes<small>20% inicial, 60 meses</small></p>
+        </div>
+        ${PROMO[m.img] ? `<span class="rate-tag">Tasa preferencial ${pct(PROMO[m.img])}</span>` : ''}
+        <div class="car-actions">
+          <a class="btn btn-line" href="#modelo/${slug(m)}">Ver modelo</a>
+          <a class="btn btn-dark" href="#cotizar/${slug(m)}">Cotizar</a>
+        </div>
+        <label class="cmp-check"><input type="checkbox" data-cmp="${m.img}"${inCmp ? ' checked' : ''}><span>Comparar</span></label>
+      </div>
+    </article>`;
+  }).join('');
+};
+
+const chips = document.getElementById('chips');
+chips.innerHTML = Object.entries(TYPES).map(([k, v]) =>
+  `<button class="chip" role="tab" data-k="${k}" aria-selected="${k === 'all'}">${v}</button>`).join('') +
+  `<button class="chip chip-fav" role="tab" data-k="fav" aria-selected="false">${heart}Favoritos <span class="n"></span></button>`;
+const opts = (o, sel) => Object.entries(o).map(([k, v]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${v}</option>`).join('');
+const fBrand = document.getElementById('fBrand'), fFuel = document.getElementById('fFuel'),
+      fPrice = document.getElementById('fPrice'), fSort = document.getElementById('fSort');
+fBrand.innerHTML = `<option value="">Todas</option>` + [...new Set(models.map(m => m.brand))].sort().map(b => `<option>${b}</option>`).join('');
+fFuel.innerHTML = opts({ '': 'Todos', ...FUELS }, '');
+fPrice.innerHTML = opts(PRICES, '');
+fSort.innerHTML = opts(Object.fromEntries(Object.entries(SORTS).map(([k, v]) => [k, v[0]])), 'dest');
+[[fBrand, 'brand'], [fFuel, 'fuel'], [fPrice, 'price'], [fSort, 'sort']].forEach(([el, k]) =>
+  el.addEventListener('change', () => { st[k] = el.value; renderCatalog(); }));
+
+const setFilter = k => {
+  st.type = k;
+  chips.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-selected', c.dataset.k === k));
+  renderCatalog();
+};
+const clearFilters = () => {
+  Object.assign(st, { brand: '', fuel: '', price: '' });
+  fBrand.value = fFuel.value = fPrice.value = '';
+  setFilter('all');
+};
+chips.addEventListener('click', e => {
+  const b = e.target.closest('.chip');
+  if (b) setFilter(b.dataset.k);
+});
+document.getElementById('fClear').addEventListener('click', clearFilters);
+// Enlaces del footer (SUV, Sedán…) llevan al catálogo ya filtrado
+document.querySelectorAll('[data-filter]').forEach(a =>
+  a.addEventListener('click', () => setFilter(a.dataset.filter)));
+
 const catalogEl = document.getElementById('catalog');
+catalogEl.addEventListener('click', e => {
+  if (e.target.closest('[data-clear]')) return clearFilters();
+  const f = e.target.closest('[data-fav]');
+  if (!f) return;
+  const id = f.dataset.fav;
+  favs.has(id) ? favs.delete(id) : favs.add(id);
+  saveFavs();
+  f.setAttribute('aria-pressed', favs.has(id));
+  f.classList.remove('pop'); void f.offsetWidth; f.classList.add('pop');
+  if (st.type === 'fav') renderCatalog();
+  else { const n = chips.querySelector('[data-k=fav] .n'); n.textContent = favs.size ? `(${favs.size})` : ''; }
+});
+catalogEl.addEventListener('change', e => {
+  const c = e.target.closest('[data-cmp]');
+  if (!c) return;
+  const id = c.dataset.cmp, i = cmp.indexOf(id);
+  if (c.checked) {
+    if (cmp.length >= CMP_MAX) { c.checked = false; return cmpBarMsg(`Puedes comparar hasta ${CMP_MAX} modelos. Quita uno para agregar otro.`); }
+    cmp.push(id);
+  } else if (i > -1) cmp.splice(i, 1);
+  renderCmpBar();
+});
+// En la tarjeta: al pasar el mouse por un color, la etiqueta muestra su nombre
 catalogEl.addEventListener('mouseover', e => {
   const sw = e.target.closest('.car-colors .sw');
   if (!sw) return;
-  const box = sw.closest('.car-colors');
-  box.querySelector('.sw-label').textContent = sw.dataset.name;
+  sw.closest('.car-colors').querySelector('.sw-label').textContent = sw.dataset.name;
 });
 catalogEl.addEventListener('mouseout', e => {
   const box = e.target.closest('.car-colors');
@@ -192,21 +352,39 @@ catalogEl.addEventListener('mouseout', e => {
   box.querySelector('.sw-label').textContent = `${box.querySelectorAll('.sw').length} colores`;
 });
 
-const chips = document.getElementById('chips');
-chips.innerHTML = Object.entries(TYPES).map(([k, v]) =>
-  `<button class="chip" role="tab" data-k="${k}" aria-selected="${k === 'all'}">${v}</button>`).join('');
-const setFilter = k => {
-  chips.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-selected', c.dataset.k === k));
-  renderCatalog(k);
+// Barra inferior del comparador
+const cmpBar = document.getElementById('cmpBar');
+let cmpTmr;
+const cmpBarMsg = t => {
+  const m = cmpBar.querySelector('.cmp-msg');
+  m.textContent = t; m.hidden = false;
+  clearTimeout(cmpTmr); cmpTmr = setTimeout(() => m.hidden = true, 3500);
 };
-chips.addEventListener('click', e => {
-  const b = e.target.closest('.chip');
-  if (b) setFilter(b.dataset.k);
+const renderCmpBar = () => {
+  cmpBar.hidden = !cmp.length;
+  document.body.classList.toggle('has-cmp', cmp.length > 0);
+  const slots = [...Array(CMP_MAX)].map((_, i) => {
+    const m = models.find(x => x.img === cmp[i]);
+    return m
+      ? `<li class="cmp-slot"><img src="img/catalogo/${m.img}.webp" alt=""><span>${m.brand} ${m.name}</span><button type="button" data-rm="${m.img}" aria-label="Quitar ${m.brand} ${m.name} del comparador">×</button></li>`
+      : `<li class="cmp-slot empty"><span>Agrega un modelo</span></li>`;
+  }).join('');
+  cmpBar.querySelector('.cmp-slots').innerHTML = slots;
+  const go = cmpBar.querySelector('.cmp-go');
+  go.textContent = `Comparar (${cmp.length})`;
+  go.setAttribute('aria-disabled', cmp.length < 2);
+  go.href = cmp.length >= 2 ? `#comparar/${cmp.join(',')}` : '#modelos';
+};
+cmpBar.addEventListener('click', e => {
+  const rm = e.target.closest('[data-rm]');
+  if (rm) { cmp.splice(cmp.indexOf(rm.dataset.rm), 1); syncCmpChecks(); renderCmpBar(); return; }
+  if (e.target.closest('.cmp-clear')) { cmp.length = 0; syncCmpChecks(); renderCmpBar(); return; }
+  const go = e.target.closest('.cmp-go');
+  if (go && cmp.length < 2) { e.preventDefault(); cmpBarMsg('Elige al menos 2 modelos para comparar.'); }
 });
-// Enlaces del footer (SUV, Sedán…) llevan al catálogo ya filtrado
-document.querySelectorAll('[data-filter]').forEach(a =>
-  a.addEventListener('click', () => setFilter(a.dataset.filter)));
-renderCatalog('all');
+const syncCmpChecks = () => catalogEl.querySelectorAll('[data-cmp]').forEach(c => c.checked = cmp.includes(c.dataset.cmp));
+
+renderCatalog();
 
 /* ---------- Testimonios (de ejemplo) ---------- */
 const testis = [
@@ -243,7 +421,7 @@ document.getElementById('blog').innerHTML = posts.map(([c, t, d, f, img, alt], i
 
 /* ---------- Enlaces de WhatsApp ---------- */
 document.querySelectorAll('.wa-link').forEach(a => {
-  a.href = wa(a.dataset.msg || 'Hola');
+  a.href = wa(a.dataset.msg || 'Hola', a.dataset.origin);
   a.target = '_blank';
   a.rel = 'noopener';
 });
@@ -288,7 +466,7 @@ const showHero = i => {
   document.getElementById('heroFeats').innerHTML = h.feats.map(([ic, t]) => `<span>${hIcon(ic)}${t}</span>`).join('');
   document.getElementById('heroLink').href = `#modelo/${m.img}`;
   document.getElementById('heroLink').setAttribute('aria-label', `Ver ficha del ${full}`);
-  document.getElementById('heroWa').href = wa(`Hola, quiero información sobre el ${full}`);
+  document.getElementById('heroWa').href = wa(`Hola, quisiera información sobre el *${full}*.`);
   // Barra de progreso: muestra cuánto falta para el siguiente modelo
   fill.style.transition = 'none';
   fill.style.width = `${(heroI + (calm ? 1 : 0)) / HERO.length * 100}%`;
@@ -376,7 +554,7 @@ const INFO = {
       <div><h3>${c}</h3><p>${d}</p><p>${t}</p>
         <a class="link" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d + ', ' + c)}" target="_blank" rel="noopener">Cómo llegar →</a></div>`).join('')}
     </div>
-    <div class="ficha-cta"><a class="btn btn-accent" target="_blank" rel="noopener" href="${wa('Hola, quiero agendar una visita a una tienda')}">Agendar una visita</a></div>` },
+    <div class="ficha-cta"><a class="btn btn-accent" target="_blank" rel="noopener" href="${wa('Hola, quiero agendar una visita a una tienda.', 'visita')}">Agendar una visita</a></div>` },
   privacidad: { title: 'Política de privacidad', html: `
     <p>Usamos tus datos (nombre, teléfono y correo) solo para responder tus consultas, enviarte cotizaciones y gestionar tu compra o servicio.</p>
     <p>No vendemos ni compartimos tu información con terceros, salvo con los bancos aliados cuando solicitas un financiamiento y con tu autorización.</p>
@@ -384,7 +562,7 @@ const INFO = {
   reclamaciones: { title: 'Libro de reclamaciones', html: `
     <p>Si algo no salió como esperabas, queremos saberlo. Registra tu reclamo o queja y te responderemos en un plazo máximo de 15 días hábiles.</p>
     <p>Ten a mano tu DNI y, si aplica, el número de tu comprobante o de tu orden de servicio.</p>
-    <div class="ficha-cta"><a class="btn btn-dark" target="_blank" rel="noopener" href="${wa('Hola, quiero registrar un reclamo')}">Registrar reclamo</a></div>` }
+    <div class="ficha-cta"><a class="btn btn-dark" target="_blank" rel="noopener" href="${wa('Hola, quiero registrar un reclamo.', 'reclamo')}">Registrar reclamo</a></div>` }
 };
 
 /* ---------- Ficha de modelo (ventana sobre la página) ----------
@@ -424,7 +602,7 @@ const openFicha = (id, vista) => {
         </div>
         <div class="ficha-cta">
           <button class="btn btn-accent" type="button" data-go="sim">Cotizar</button>
-          <a class="btn btn-line" target="_blank" rel="noopener" href="${wa(`Hola, quiero agendar una prueba de manejo del ${full}`)}">Agendar prueba de manejo</a>
+          <a class="btn btn-line" target="_blank" rel="noopener" href="${wa(`Hola, quisiera agendar una *prueba de manejo* del *${full}*.\n\n¿Qué días y horarios tienen disponibles?`, 'manejo')}">Agendar prueba de manejo</a>
         </div>
         </div>
         <div class="vista sim" data-v="sim" hidden>
@@ -476,13 +654,14 @@ const openFicha = (id, vista) => {
     $('#simInt').textContent = f2(r.intereses);
     $('#simTotal').textContent = f2(r.total);
     $('#simWa').href = wa([
-      `Hola, quiero cotizar el ${full}.`, '',
-      `• Color: ${color}`,
-      `• Precio: ${fmt(m.price)}`,
-      `• Inicial ${ini}%: ${f2(r.inicial)}`,
-      `• ${n} cuotas de ${f2(r.cuota)} (tasa ${pct(tea)} anual)`,
-      `• Total a pagar: ${f2(r.total)}`
-    ].join('\n'));
+      `Hola, quisiera cotizar el *${full}*.`, '',
+      `*Color:* ${color}`,
+      `*Precio:* ${fmt(m.price)}`,
+      `*Inicial:* ${ini} % (${f2(r.inicial)})`,
+      `*Plazo:* ${n} meses`,
+      `*Cuota estimada:* ${f2(r.cuota)} al mes`, '',
+      '¿Me pueden orientar sobre el financiamiento?'
+    ].join('\n'), 'cotizacion');
   };
   const ver = v => {
     dlg.querySelectorAll('.vista').forEach(x => x.hidden = x.dataset.v !== v);
@@ -545,19 +724,53 @@ const openPost = n => {
     `img/fotos/${img}.webp`, `${c} · ${f}`);
 };
 const openInfo = k => { const x = INFO[k]; if (x) openText(x.title, x.html); };
+// Comparador: tabla con hasta 3 modelos lado a lado (#comparar/a,b,c)
+const openCompare = ids => {
+  const ms = ids.split(',').map(id => models.find(m => m.img === id)).filter(Boolean).slice(0, CMP_MAX);
+  if (ms.length < 2) return;
+  // si se llega por link directo, el comparador refleja esos modelos
+  cmp.length = 0; cmp.push(...ms.map(m => m.img)); syncCmpChecks(); renderCmpBar();
+  const best = f => Math.min(...ms.map(f));
+  const minPrice = best(m => m.price), minCuota = best(m => Math.round(cuotaRef(m)));
+  const row = (label, f) => `<tr><th scope="row">${label}</th>${ms.map(m => `<td>${f(m)}</td>`).join('')}</tr>`;
+  dlg.innerHTML = `
+    <button class="dlg-close" aria-label="Cerrar">×</button>
+    <div class="cmp">
+      <span class="car-brand">Comparador</span>
+      <h2 id="fichaTitle" tabindex="-1">Compara ${ms.length} modelos</h2>
+      <div class="cmp-scroll"><table class="cmp-table" style="--n:${ms.length}">
+        <thead><tr><td></td>${ms.map(m => `<th scope="col">
+          <img src="img/catalogo/${m.img}.webp" alt="" width="900" height="600">
+          <span class="car-brand">${m.brand} · ${TYPES[m.type]}</span><b>${m.brand} ${m.name}</b></th>`).join('')}</tr></thead>
+        <tbody>
+          ${row('Precio referencial', m => `<b>${fmt(m.price)}</b>${m.price === minPrice ? '<span class="best">Menor precio</span>' : ''}`)}
+          ${row('Cuota mensual*', m => `<b>${fmt(Math.round(cuotaRef(m)))}</b>${Math.round(cuotaRef(m)) === minCuota ? '<span class="best">Cuota más baja</span>' : ''}`)}
+          ${row('Tasa anual', m => `${pct(tasaDe(m))}${PROMO[m.img] ? ' <span class="rate-tag">Preferencial</span>' : ''}`)}
+          ${row('Motor', m => DETAILS[m.img].specs[0])}
+          ${row('Transmisión', m => DETAILS[m.img].specs[1])}
+          ${row('Destacado', m => DETAILS[m.img].specs[2])}
+          ${row('Combustible', m => FUELS[fuelOf(m)])}
+          ${row('Colores', m => `<span class="sws">${swatches(DETAILS[m.img].colors)}</span>`)}
+          ${row('', m => `<div class="cmp-actions"><a class="btn btn-line" href="#modelo/${slug(m)}">Ver ficha</a><a class="btn btn-dark" href="#cotizar/${slug(m)}">Cotizar</a></div>`)}
+        </tbody>
+      </table></div>
+      <p class="note">*Cuota referencial con 20% de inicial a 60 meses, sin seguros ni gastos.</p>
+    </div>`;
+  showDlg();
+};
 const closeFicha = () => {
   if (dlg.open) dlg.close();
 };
 dlg.addEventListener('close', () => {
-  if (/^#(modelo|cotizar|noticia|info)\//.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+  if (/^#(modelo|cotizar|noticia|info|comparar)\//.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   if (lastFocus) lastFocus.focus({ preventScroll: true });
 });
 dlg.addEventListener('click', e => { if (e.target === dlg) closeFicha(); });
 const fromHash = () => {
-  const m = location.hash.match(/^#(modelo|cotizar|noticia|info)\/(.+)$/);
+  const m = location.hash.match(/^#(modelo|cotizar|noticia|info|comparar)\/(.+)$/);
   if (!m) return closeFicha();
   const id = decodeURIComponent(m[2]);
-  ({ modelo: openFicha, cotizar: x => openFicha(x, 'sim'), noticia: n => openPost(+n), info: openInfo })[m[1]](id);
+  ({ modelo: openFicha, cotizar: x => openFicha(x, 'sim'), noticia: n => openPost(+n), info: openInfo, comparar: openCompare })[m[1]](id);
 };
 window.addEventListener('hashchange', fromHash);
 fromHash();
