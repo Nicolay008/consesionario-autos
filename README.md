@@ -14,7 +14,13 @@ Abre `index.html` en el navegador, o sírvela con cualquier servidor estático.
 | Número de WhatsApp | `const WHATSAPP` al inicio de `app.js` |
 | Modelos, precios y etiquetas | Arreglo `models` en `app.js` |
 | Fotos del catálogo | `img/catalogo/` (el campo `img` de cada modelo es el nombre del archivo, sin `.webp`) |
-| Fotos de portada | `img/portada/` |
+| Colores y ficha técnica de cada modelo | Objeto `DETAILS` en `app.js` (la clave es el `img` del modelo) |
+| Tasas del simulador de cuotas | `TASA` (estándar) y `PROMO` (tasas preferenciales por modelo) en `app.js` |
+| Hero (modelos, textos de fondo y datos) | Arreglo `HERO` en `app.js`; autos recortados y fondo de estudio en `img/hero/` |
+| Foto del banner de financiamiento | `img/portada/` |
+| Fotos de testimonios, noticias y asesoría | `img/fotos/` |
 | Logo | `img/logo/novaro-logo-header.svg` |
 
 Los precios, testimonios, noticias y datos de contacto son de ejemplo.
+
+Cada modelo tiene su ficha en una ventana que se abre con `#modelo/<img>`, por ejemplo `index.html#modelo/byd-seal`, así se puede compartir el enlace directo.
