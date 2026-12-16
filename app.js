@@ -243,8 +243,10 @@ const renderCatalog = () => {
   document.getElementById('catCount').textContent = countText(list.length);
   const favChip = chips.querySelector('[data-k=fav] .n');
   if (favChip) favChip.textContent = favs.size ? `(${favs.size})` : '';
-  const anyFilter = st.type !== 'all' || st.brand || st.fuel || st.price;
-  document.getElementById('fClear').hidden = !anyFilter;
+  const nf = [st.type !== 'all', st.brand, st.fuel, st.price].filter(Boolean).length;
+  const fc = document.getElementById('fClear');
+  fc.hidden = !nf;
+  fc.querySelector('.n').textContent = nf > 1 ? ` (${nf})` : '';
   if (!list.length) {
     document.getElementById('catalog').innerHTML = st.type === 'fav' && !favs.size
       ? `<div class="cat-empty"><span class="cat-empty-ico">${heart}</span><h3>Aún no tienes favoritos</h3><p>Toca el corazón de un modelo para guardarlo aquí. Se guardan en este navegador.</p></div>`
@@ -276,7 +278,7 @@ const renderCatalog = () => {
         ${PROMO[m.img] ? `<span class="rate-tag">Tasa preferencial ${pct(PROMO[m.img])}</span>` : ''}
         <div class="car-actions">
           <a class="btn btn-line" href="#modelo/${slug(m)}">Ver modelo</a>
-          <a class="btn btn-dark" href="#cotizar/${slug(m)}">Cotizar</a>
+          <a class="btn btn-accent" href="#cotizar/${slug(m)}">Cotizar</a>
         </div>
         <label class="cmp-check"><input type="checkbox" data-cmp="${m.img}"${inCmp ? ' checked' : ''}><span>Comparar</span></label>
       </div>
@@ -296,7 +298,7 @@ fFuel.innerHTML = opts({ '': 'Todos', ...FUELS }, '');
 fPrice.innerHTML = opts(PRICES, '');
 fSort.innerHTML = opts(Object.fromEntries(Object.entries(SORTS).map(([k, v]) => [k, v[0]])), 'dest');
 [[fBrand, 'brand'], [fFuel, 'fuel'], [fPrice, 'price'], [fSort, 'sort']].forEach(([el, k]) =>
-  el.addEventListener('change', () => { st[k] = el.value; renderCatalog(); }));
+  el.addEventListener('change', () => { st[k] = el.value; el.classList.toggle('on', k !== 'sort' && !!el.value); renderCatalog(); }));
 
 const setFilter = k => {
   st.type = k;
@@ -306,6 +308,7 @@ const setFilter = k => {
 const clearFilters = () => {
   Object.assign(st, { brand: '', fuel: '', price: '' });
   fBrand.value = fFuel.value = fPrice.value = '';
+  [fBrand, fFuel, fPrice].forEach(el => el.classList.remove('on'));
   setFilter('all');
 };
 chips.addEventListener('click', e => {
@@ -432,10 +435,16 @@ document.querySelector('.wa-float').innerHTML =
    model: el img del modelo en el catálogo (precio y ficha salen de ahí).
    img: foto recortada (PNG/WebP con transparencia) en img/hero/.
    word: texto grande de fondo. feats: [icono, texto] */
+/* tires: punto de apoyo de cada rueda visible en la foto (x %, y %, ancho %):
+   delantera lejana, delantera cercana y trasera cercana. Sirven para alinear
+   el auto al piso y dibujar la sombra de contacto. */
 const HERO = [
-  { model: 'byd-song-plus-dm-i', img: 'byd-song-plus', word: 'SONG PLUS', feats: [['plug', 'Híbrido enchufable'], ['gearbox', 'Automática']] },
-  { model: 'byd-seal',           img: 'byd-seal',      word: 'SEAL',      feats: [['bolt', '100% eléctrico'], ['range', 'Hasta 570 km']] },
-  { model: 'jetour-dashing',     img: 'jetour-dashing', word: 'DASHING',  feats: [['turbo', 'Turbo 1.5T'], ['gearbox', 'Doble embrague']] }
+  { model: 'byd-song-plus-dm-i', img: 'byd-song-plus', word: 'SONG PLUS', feats: [['plug', 'Híbrido enchufable'], ['gearbox', 'Automática']],
+    tires: [[14.1, 84.1, 7.2], [52.1, 86.0, 8.4], [89.0, 81.2, 6.8]] },
+  { model: 'byd-seal',           img: 'byd-seal',      word: 'SEAL',      feats: [['bolt', '100% eléctrico'], ['range', 'Hasta 570 km']],
+    tires: [[14.3, 82.9, 7.0], [54.8, 84.8, 8.4], [89.6, 78.0, 6.8]] },
+  { model: 'jetour-dashing',     img: 'jetour-dashing', word: 'DASHING',  feats: [['turbo', 'Turbo 1.5T'], ['gearbox', 'Doble embrague']],
+    tires: [[15.2, 86.8, 6.9], [55.0, 88.4, 8.3], [89.4, 82.5, 6.9]] }
 ];
 const HI = {
   plug:    '<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/>',
@@ -445,10 +454,27 @@ const HI = {
   turbo:   '<circle cx="12" cy="12" r="8"/><path d="M12 4c2 3 2 5 0 8s-2 5 0 8M4 12c3-2 5-2 8 0s5 2 8 0"/>'
 };
 const hIcon = n => `<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${HI[n]}</svg>`;
+const WHEELS = 0.865;                              // dónde tocan las ruedas dentro de la foto del auto
 const heroSlides = document.getElementById('heroSlides');
 heroSlides.innerHTML = HERO.map((h, i) => {
   const m = models.find(x => x.img === h.model);
-  return `<span class="slide${i ? '' : ' on'}"><img src="img/hero/${h.img}.webp" alt="${m.brand} ${m.name}" width="1536" height="1024" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></span>`;
+  const t = h.tires, near = Math.max(...t.map(x => x[1]));
+  // 4.ª rueda (oculta): completa el paralelogramo de apoyo
+  const hidden = [t[0][0] + t[2][0] - t[1][0], t[0][1] + t[2][1] - t[1][1]];
+  const pts = [t[0], t[1], t[2], hidden].map(([x, y]) => `${x},${y + 0.3}`).join(' ');
+  const core = [t[0], t[1], t[2], hidden].map(([x, y]) => `${x},${y - 1.2}`).join(' ');
+  // bajo el auto: oscurece el piso visible entre las ruedas (bajo el zócalo y el parachoques)
+  const under = (a, b, h, op) => `<polygon points="${a[0]},${a[1] - 0.6} ${b[0]},${b[1] - 0.6} ${b[0]},${b[1] - h} ${a[0]},${a[1] - h}" fill="#000" opacity="${op}" filter="url(#sh${i}a)"/>`;
+  const shadow = `<svg class="car-shadow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <defs><filter id="sh${i}a" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter>
+      <filter id="sh${i}b" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation=".45"/></filter></defs>
+      <polygon points="${pts}" fill="#000" opacity=".75" filter="url(#sh${i}a)"/>
+      <polygon points="${core}" fill="#000" opacity=".9" filter="url(#sh${i}b)"/>
+      ${under(t[1], t[2], 8, .85)}${under(t[0], t[1], 7, .55)}
+      ${t.map(([x, y, w]) => `<ellipse cx="${x}" cy="${y + 0.1}" rx="${w * 0.75}" ry="1.6" fill="#000" opacity=".8" filter="url(#sh${i}a)"/><ellipse cx="${x}" cy="${y}" rx="${w * 0.55}" ry=".8" fill="#000" filter="url(#sh${i}b)"/>`).join('')}
+    </svg>`;
+  // cada auto baja o sube lo justo para que su rueda más cercana toque la línea WHEELS
+  return `<span class="slide${i ? '' : ' on'}" style="--dy:${(WHEELS * 100 - near).toFixed(2)}%">${shadow}<img src="img/hero/${h.img}.webp" alt="${m.brand} ${m.name}" width="1536" height="1024" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></span>`;
 }).join('');
 const pad = n => String(n).padStart(2, '0');
 document.getElementById('heroTotal').textContent = pad(HERO.length);
@@ -491,7 +517,6 @@ restart();
 // altura según la pantalla: primero movemos el fondo para que el piso quede bajo las ruedas,
 // y si el fondo ya no puede moverse más (dejaría un borde vacío), movemos el auto lo que falte.
 const STUDIO = { w: 1672, h: 941, floor: 0.74 };   // floor: altura del piso en la foto (0 a 1)
-const WHEELS = 0.865;                              // dónde tocan las ruedas dentro de la foto del auto
 const stage = document.getElementById('heroLink');
 const mobile = matchMedia('(max-width: 860px)');
 const placeCar = () => {
@@ -611,7 +636,7 @@ const openFicha = (id, vista) => {
           <label class="field">Cuota inicial <output id="simIniOut"></output>
             <input type="range" id="simIni" min="10" max="50" step="5" value="20"></label>
           <fieldset class="field"><legend>Plazo</legend>
-            <div class="plazos">${PLAZOS.map(p => `<label><input type="radio" name="plazo" value="${p}"${p === 36 ? ' checked' : ''}><span>${p} meses</span></label>`).join('')}</div>
+            <div class="plazos">${PLAZOS.map(p => `<label><input type="radio" name="plazo" value="${p}"${p === 60 ? ' checked' : ''}><span>${p} meses</span></label>`).join('')}</div>
           </fieldset>
           <div class="sim-out" aria-live="polite">
             <div class="cuota"><span>Cuota mensual</span><b id="simCuota"></b><small id="simTasa"></small></div>
@@ -751,7 +776,7 @@ const openCompare = ids => {
           ${row('Destacado', m => DETAILS[m.img].specs[2])}
           ${row('Combustible', m => FUELS[fuelOf(m)])}
           ${row('Colores', m => `<span class="sws">${swatches(DETAILS[m.img].colors)}</span>`)}
-          ${row('', m => `<div class="cmp-actions"><a class="btn btn-line" href="#modelo/${slug(m)}">Ver ficha</a><a class="btn btn-dark" href="#cotizar/${slug(m)}">Cotizar</a></div>`)}
+          ${row('', m => `<div class="cmp-actions"><a class="btn btn-line" href="#modelo/${slug(m)}">Ver ficha</a><a class="btn btn-accent" href="#cotizar/${slug(m)}">Cotizar</a></div>`)}
         </tbody>
       </table></div>
       <p class="note">*Cuota referencial con 20% de inicial a 60 meses, sin seguros ni gastos.</p>
