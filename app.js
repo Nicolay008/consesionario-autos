@@ -114,10 +114,10 @@ const renderCatalog = filter => {
             <span class="sws" aria-hidden="true">${swatches(colors)}</span>
             <span class="sw-label">${colors.length} colores</span>
           </div>
-          <p class="car-price">Precio referencial desde<b>${fmt(m.price)}</b></p>
+          <p class="car-price"><span class="lg">Precio referencial desde</span><span class="sm">Desde</span><b>${fmt(m.price)}</b></p>
           <div class="car-actions">
             <a class="btn btn-line" href="#modelo/${slug(m)}">Ver modelo</a>
-            <a class="btn btn-dark" href="${wa(`Hola, quiero cotizar el ${full}`)}" target="_blank" rel="noopener">Cotizar por WhatsApp</a>
+            <a class="btn btn-dark" href="${wa(`Hola, quiero cotizar el ${full}`)}" target="_blank" rel="noopener"><span class="lg">Cotizar por WhatsApp</span><span class="sm">Cotizar</span></a>
           </div>
         </div>
       </article>`;
@@ -141,12 +141,17 @@ catalogEl.addEventListener('mouseout', e => {
 const chips = document.getElementById('chips');
 chips.innerHTML = Object.entries(TYPES).map(([k, v]) =>
   `<button class="chip" role="tab" data-k="${k}" aria-selected="${k === 'all'}">${v}</button>`).join('');
+const setFilter = k => {
+  chips.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-selected', c.dataset.k === k));
+  renderCatalog(k);
+};
 chips.addEventListener('click', e => {
   const b = e.target.closest('.chip');
-  if (!b) return;
-  chips.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-selected', c === b));
-  renderCatalog(b.dataset.k);
+  if (b) setFilter(b.dataset.k);
 });
+// Enlaces del footer (SUV, Sedán…) llevan al catálogo ya filtrado
+document.querySelectorAll('[data-filter]').forEach(a =>
+  a.addEventListener('click', () => setFilter(a.dataset.filter)));
 renderCatalog('all');
 
 /* ---------- Testimonios (de ejemplo) ---------- */
@@ -161,14 +166,26 @@ document.getElementById('testis').innerHTML = testis.map(([l, q, n, img, alt]) =
 
 /* ---------- Noticias ---------- */
 const posts = [
-  ['Guía', '¿Eléctrico, híbrido o gasolina? Cómo elegir tu próximo auto', 'Comparamos costos de uso, autonomía y mantenimiento para que decidas mejor.', '10 dic 2026', 'noticia-electricos', 'SUV eléctrico cargando en la tienda'],
-  ['Postventa', 'Cada cuánto hacer el mantenimiento de tu auto nuevo', 'Lo que incluye cada servicio y cómo cuidar tu garantía.', '02 dic 2026', 'noticia-mantenimiento', 'Técnico revisando el motor de un auto'],
-  ['Novedades', 'Llegan nuevos SUV híbridos a nuestro showroom', 'Conoce las versiones, equipamiento y precios de lanzamiento.', '25 nov 2026', 'noticia-suv-hibridos', 'SUV híbridos en el showroom']
+  ['Guía', '¿Eléctrico, híbrido o gasolina? Cómo elegir tu próximo auto', 'Comparamos costos de uso, autonomía y mantenimiento para que decidas mejor.', '10 dic 2026', 'noticia-electricos', 'SUV eléctrico cargando en la tienda', [
+    'Si recorres menos de 80 km al día y puedes cargar en casa, un eléctrico es el que menos cuesta por kilómetro: la energía y el mantenimiento son más baratos porque tiene muchas menos piezas que se desgastan.',
+    'Un híbrido enchufable te deja hacer la semana en modo eléctrico y salir a carretera sin pensar en la carga. Un híbrido convencional no se enchufa, pero gasta mucho menos combustible en ciudad.',
+    'La gasolina sigue siendo la opción de menor precio de compra y la más simple si viajas lejos con frecuencia. Un asesor puede comparar contigo el costo total a 5 años de cada alternativa.'
+  ]],
+  ['Postventa', 'Cada cuánto hacer el mantenimiento de tu auto nuevo', 'Lo que incluye cada servicio y cómo cuidar tu garantía.', '02 dic 2026', 'noticia-mantenimiento', 'Técnico revisando el motor de un auto', [
+    'La mayoría de modelos pide un servicio cada 10,000 km o cada 12 meses, lo que ocurra primero. El primero suele ser a los 1,000 o 5,000 km según la marca.',
+    'Cada servicio incluye cambio de aceite y filtros, revisión de frenos, suspensión, batería y actualización del software cuando corresponde.',
+    'Para mantener la garantía, haz los servicios en un taller autorizado y guarda el registro en tu manual o en tu cuenta. Puedes agendar tu cita por WhatsApp.'
+  ]],
+  ['Novedades', 'Llegan nuevos SUV híbridos a nuestro showroom', 'Conoce las versiones, equipamiento y precios de lanzamiento.', '25 nov 2026', 'noticia-suv-hibridos', 'SUV híbridos en el showroom', [
+    'Esta temporada sumamos nuevas versiones híbridas de SUV compactos y medianos, con consumos que bajan hasta un 40% frente a sus pares a gasolina.',
+    'Todas llegan con cámara 360°, asistentes de manejo y pantalla con Apple CarPlay y Android Auto desde la versión de entrada.',
+    'Agenda una prueba de manejo para conocerlas en persona y pregunta por los precios de lanzamiento.'
+  ]]
 ];
-document.getElementById('blog').innerHTML = posts.map(([c, t, d, f, img, alt]) =>
+document.getElementById('blog').innerHTML = posts.map(([c, t, d, f, img, alt], i) =>
   `<article class="post"><div class="pic"><img src="img/fotos/${img}.webp" alt="${alt}" width="1672" height="941" loading="lazy" decoding="async"></div>
    <div class="t"><span class="cat">${c}</span><h3>${t}</h3><p>${d}</p>
-   <div class="meta"><span>${f}</span><a href="#noticias">Leer más →</a></div></div></article>`).join('');
+   <div class="meta"><span>${f}</span><a href="#noticia/${i + 1}" aria-label="Leer más: ${t}">Leer más →</a></div></div></article>`).join('');
 
 /* ---------- Enlaces de WhatsApp ---------- */
 document.querySelectorAll('.wa-link').forEach(a => {
@@ -220,6 +237,47 @@ heroCar.addEventListener('mouseenter', () => clearInterval(timer));
 heroCar.addEventListener('mouseleave', restart);
 showHero(0);
 restart();
+
+/* ---------- Preguntas frecuentes ---------- */
+const faqs = [
+  ['¿Qué garantía tienen los autos?', 'Todos los autos nuevos tienen garantía de fábrica de hasta 5 años o 150,000 km, según el modelo. La mantienes haciendo los mantenimientos en un taller autorizado.'],
+  ['¿Cuánto necesito de cuota inicial?', 'Con crédito vehicular puedes empezar desde el 10% del precio. Evaluamos tu solicitud con bancos aliados en unas 24 horas.'],
+  ['¿Puedo dejar mi auto usado como parte de pago?', 'Sí. Lo tasamos gratis en tienda y el monto se descuenta del precio del auto nuevo.'],
+  ['¿Qué documentos necesito para comprar?', 'Tu DNI y, si financias, tus últimas boletas de pago o declaración de impuestos. Nosotros nos encargamos de la placa y el SOAT.'],
+  ['¿En cuánto tiempo me entregan el auto?', 'Si el modelo y color están en stock, entre 3 y 7 días hábiles desde la firma, con placa y papeles en regla.']
+];
+document.getElementById('faq').innerHTML = faqs.map(([q, a], i) =>
+  `<details${i ? '' : ' open'}><summary>${q}</summary><p>${a}</p></details>`).join('');
+
+/* ---------- Iconos de redes sociales ---------- */
+const SOCIAL = {
+  fb: '<path fill="currentColor" stroke="none" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4a21 21 0 0 0-2.3-.1c-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21z"/>',
+  ig: '<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.5"/><circle cx="17" cy="7" r=".8" fill="currentColor"/>',
+  tt: '<path d="M14 4v10.5a3.5 3.5 0 1 1-3.5-3.5M14 4c.5 2.5 2 4 5 4.3"/>',
+  yt: '<rect x="3" y="6" width="18" height="12" rx="4"/><path d="M10.5 9.5v5l4-2.5z" fill="currentColor"/>'
+};
+document.querySelectorAll('.social a[data-s]').forEach(a =>
+  a.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SOCIAL[a.dataset.s]}</svg>`);
+
+/* ---------- Páginas informativas (se abren en la misma ventana que la ficha) ---------- */
+const INFO = {
+  tiendas: { title: 'Tiendas y horarios', html: `
+    <div class="stores">
+      <div><h3>Showroom principal</h3><p>Av. Principal 123, Ciudad</p><p>Lun a Sáb, 9:00 a 19:00 · Dom, 10:00 a 14:00</p>
+        <a class="link" href="https://www.google.com/maps/search/?api=1&query=Av.+Principal+123" target="_blank" rel="noopener">Cómo llegar →</a></div>
+      <div><h3>Centro de servicio técnico</h3><p>Av. Industrial 456, Ciudad</p><p>Lun a Vie, 8:00 a 18:00 · Sáb, 8:00 a 13:00</p>
+        <a class="link" href="https://www.google.com/maps/search/?api=1&query=Av.+Industrial+456" target="_blank" rel="noopener">Cómo llegar →</a></div>
+    </div>
+    <div class="ficha-cta"><a class="btn btn-accent" target="_blank" rel="noopener" href="${wa('Hola, quiero agendar una visita al showroom')}">Agendar una visita</a></div>` },
+  privacidad: { title: 'Política de privacidad', html: `
+    <p>Usamos tus datos (nombre, teléfono y correo) solo para responder tus consultas, enviarte cotizaciones y gestionar tu compra o servicio.</p>
+    <p>No vendemos ni compartimos tu información con terceros, salvo con los bancos aliados cuando solicitas un financiamiento y con tu autorización.</p>
+    <p>Puedes pedir que actualicemos o eliminemos tus datos en cualquier momento escribiendo a ventas@cliente.com.</p>` },
+  reclamaciones: { title: 'Libro de reclamaciones', html: `
+    <p>Si algo no salió como esperabas, queremos saberlo. Registra tu reclamo o queja y te responderemos en un plazo máximo de 15 días hábiles.</p>
+    <p>Ten a mano tu DNI y, si aplica, el número de tu comprobante o de tu orden de servicio.</p>
+    <div class="ficha-cta"><a class="btn btn-dark" target="_blank" rel="noopener" href="${wa('Hola, quiero registrar un reclamo')}">Registrar reclamo</a></div>` }
+};
 
 /* ---------- Ficha de modelo (ventana sobre la página) ----------
    Se abre con enlaces #modelo/<img>, así cada ficha tiene su propio link. */
@@ -280,21 +338,50 @@ const openFicha = id => {
     const next = all[(i + step + all.length) % all.length];
     setColor(next); next.focus();
   });
+  showDlg();
+};
+const showDlg = () => {
   dlg.querySelector('.dlg-close').addEventListener('click', () => closeFicha());
   if (!dlg.open) { lastFocus = document.activeElement; dlg.showModal(); }
+  dlg.scrollTop = 0;
   dlg.querySelector('#fichaTitle').focus();
 };
+// Noticias y páginas informativas usan la misma ventana, en formato texto
+const openText = (title, body, img, meta) => {
+  dlg.innerHTML = `
+    <button class="dlg-close" aria-label="Cerrar">×</button>
+    <article class="doc">
+      ${img ? `<img class="doc-pic" src="${img}" alt="" width="1672" height="941">` : ''}
+      <div class="doc-body">
+        ${meta ? `<span class="car-brand">${meta}</span>` : ''}
+        <h2 id="fichaTitle" tabindex="-1">${title}</h2>
+        ${body}
+      </div>
+    </article>`;
+  showDlg();
+};
+const openPost = n => {
+  const p = posts[n - 1];
+  if (!p) return;
+  const [c, t, , f, img, , body] = p;
+  openText(t, body.map(x => `<p>${x}</p>`).join('') +
+    `<div class="ficha-cta"><a class="btn btn-dark" target="_blank" rel="noopener" href="${wa('Hola, leí la nota "' + t + '" y quiero más información')}">Consultar con un asesor</a></div>`,
+    `img/fotos/${img}.webp`, `${c} · ${f}`);
+};
+const openInfo = k => { const x = INFO[k]; if (x) openText(x.title, x.html); };
 const closeFicha = () => {
   if (dlg.open) dlg.close();
 };
 dlg.addEventListener('close', () => {
-  if (location.hash.startsWith('#modelo/')) history.replaceState(null, '', '#modelos');
+  if (/^#(modelo|noticia|info)\//.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   if (lastFocus) lastFocus.focus({ preventScroll: true });
 });
 dlg.addEventListener('click', e => { if (e.target === dlg) closeFicha(); });
 const fromHash = () => {
-  const m = location.hash.match(/^#modelo\/(.+)$/);
-  if (m) openFicha(decodeURIComponent(m[1])); else closeFicha();
+  const m = location.hash.match(/^#(modelo|noticia|info)\/(.+)$/);
+  if (!m) return closeFicha();
+  const id = decodeURIComponent(m[2]);
+  ({ modelo: openFicha, noticia: n => openPost(+n), info: openInfo })[m[1]](id);
 };
 window.addEventListener('hashchange', fromHash);
 fromHash();

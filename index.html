@@ -135,14 +135,14 @@
 </section>
 
 <!-- ===== DUDAS ===== -->
-<section class="sec">
+<section class="sec" id="preguntas">
   <div class="wrap faq">
     <div>
       <h2>¿Aún tienes dudas?</h2>
-      <p>Revisa las preguntas frecuentes sobre garantía, financiamiento, documentos y entrega, o escríbenos directamente.</p>
+      <p>Estas son las preguntas que más nos hacen. Si la tuya no está, escríbenos.</p>
+      <div class="faq-list" id="faq"></div>
       <div class="hero-cta">
-        <a href="#contacto" class="btn btn-dark">Preguntas frecuentes</a>
-        <a class="btn btn-ghost wa-link" data-msg="Hola, tengo una consulta">Escríbenos</a>
+        <a class="btn btn-dark wa-link" data-msg="Hola, tengo una consulta">Escríbenos por WhatsApp</a>
       </div>
     </div>
     <div class="faq-pic"><img src="img/fotos/asesoria.webp" alt="Asesora de ventas atendiendo a un cliente con una tablet" width="1448" height="1086" loading="lazy" decoding="async"></div>
@@ -152,10 +152,7 @@
 <!-- ===== NOTICIAS ===== -->
 <section class="sec alt" id="noticias">
   <div class="wrap">
-    <div class="sec-head">
-      <h2>Últimas noticias</h2>
-      <a href="#noticias" class="link">Ver todas →</a>
-    </div>
+    <h2>Últimas noticias</h2>
     <div class="cards3" id="blog"></div>
   </div>
 </section>
@@ -167,7 +164,7 @@
     <div>
       <h2>Estamos cerca de ti</h2>
       <p>Visita nuestro showroom, haz tu prueba de manejo y conoce los modelos en persona.</p>
-      <a href="#contacto" class="btn btn-accent">Ver tiendas y horarios</a>
+      <a href="#info/tiendas" class="btn btn-accent">Ver tiendas y horarios</a>
     </div>
   </div>
 </section>
@@ -180,14 +177,14 @@
       <p class="logo"><img src="img/logo/novaro-logo-header.svg" alt="NOVARO" width="154" height="35"></p>
       <p class="muted">Concesionario de autos nuevos de marcas chinas. Venta, financiamiento y postventa.</p>
       <div class="social">
-        <a href="#" aria-label="Facebook">f</a><a href="#" aria-label="Instagram">ig</a><a href="#" aria-label="TikTok">tt</a><a href="#" aria-label="YouTube">yt</a>
+        <a href="https://www.facebook.com/" target="_blank" rel="noopener" aria-label="Facebook" data-s="fb"></a><a href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="Instagram" data-s="ig"></a><a href="https://www.tiktok.com/" target="_blank" rel="noopener" aria-label="TikTok" data-s="tt"></a><a href="https://www.youtube.com/" target="_blank" rel="noopener" aria-label="YouTube" data-s="yt"></a>
       </div>
     </div>
-    <div><h4>Modelos</h4><a href="#modelos">SUV</a><a href="#modelos">Sedán</a><a href="#modelos">Hatchback</a><a href="#modelos">Pick-up</a></div>
-    <div><h4>Servicios</h4><a href="#financiamiento">Financiamiento</a><a href="#postventa">Servicio técnico</a><a href="#postventa">Repuestos</a><a href="#financiamiento">Venta corporativa</a></div>
+    <div><h4>Modelos</h4><a href="#modelos" data-filter="suv">SUV</a><a href="#modelos" data-filter="sedan">Sedán</a><a href="#modelos" data-filter="hatch">Hatchback</a><a href="#modelos" data-filter="pickup">Pick-up</a></div>
+    <div><h4>Servicios</h4><a href="#financiamiento">Financiamiento</a><a href="#postventa">Servicio técnico</a><a href="#postventa">Repuestos</a><a href="#financiamiento">Venta corporativa</a><a href="#preguntas">Preguntas frecuentes</a></div>
     <div><h4>Contacto</h4><p class="muted">Av. Principal 123, Ciudad</p><p class="muted">Tel. (01) 000 0000</p><p class="muted">ventas@cliente.com</p><p class="muted">Lun a Sáb, 9:00 a 19:00</p></div>
   </div>
-  <div class="wrap legal"><span>© 2026 NOVARO. Todos los derechos reservados.</span><span><a href="#">Política de privacidad</a> · <a href="#">Libro de reclamaciones</a></span></div>
+  <div class="wrap legal"><span>© 2026 NOVARO. Todos los derechos reservados.</span><span><a href="#info/privacidad">Política de privacidad</a> · <a href="#info/reclamaciones">Libro de reclamaciones</a></span></div>
 </footer>
 
 <dialog class="dlg" id="ficha" aria-labelledby="fichaTitle"></dialog>

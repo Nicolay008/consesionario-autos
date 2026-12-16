@@ -230,6 +230,34 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 .ficha-cta .btn{flex:1 1 auto}
 .ficha .note{margin-top:0;font-size:12px}
 
+/* Preguntas frecuentes */
+.faq-list{margin-top:var(--s3);border-top:1px solid var(--line)}
+.faq-list details{border-bottom:1px solid var(--line)}
+.faq-list summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:var(--s2);padding:14px 0;font-weight:700;color:var(--dark)}
+.faq-list summary::-webkit-details-marker{display:none}
+.faq-list summary::after{content:"+";font-size:22px;font-weight:400;line-height:1;color:var(--muted);transition:transform .2s}
+.faq-list details[open] summary::after{transform:rotate(45deg)}
+.faq-list summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.faq .faq-list p{margin:0 0 16px;font-size:15px}
+.faq{align-items:start}
+.faq-pic{position:sticky;top:96px}
+
+/* Noticias y páginas informativas en la ventana */
+.doc{max-width:760px;margin:0 auto}
+.doc-pic{width:100%;aspect-ratio:16/9;object-fit:cover}
+.doc-body{padding:var(--s4);display:flex;flex-direction:column;gap:var(--s2)}
+.doc-body h2{outline:none;padding-right:40px}
+.doc-body p{color:#4b5260}
+.doc-body .ficha-cta{margin-top:var(--s1)}
+.dlg:has(.doc){width:min(760px,calc(100% - 32px))}
+.stores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2)}
+.stores>div{background:var(--bg-alt);border-radius:12px;padding:var(--s2) 18px;display:flex;flex-direction:column;gap:4px}
+.stores p{font-size:14px}
+.social a svg{display:block}
+
+/* Etiquetas largas/cortas según pantalla */
+.sm{display:none}
+
 /* Responsive */
 @media (max-width:1024px){
   .feats{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -242,6 +270,16 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
   .bar .btn{margin-left:auto}
   .burger{display:block}
   .hero-grid,.faq,.near,.ficha{grid-template-columns:minmax(0,1fr)}
+  .faq-pic{position:static}
+  /* Hero en móvil: título, luego el auto, luego el texto y los botones */
+  .hero{padding:var(--s3) 0 var(--s4)}
+  .hero-grid{gap:0}
+  .hero-copy{display:contents}
+  .hero .tag{order:1;justify-self:start}
+  .hero h1{order:2;font-size:clamp(28px,7.6vw,40px)}
+  .hero-car{order:3;margin-top:var(--s3)}
+  .hero .lead{order:4;font-size:16px;margin-top:var(--s3)}
+  .hero .hero-cta{order:5;margin-top:var(--s2)}
   .ficha-pic{aspect-ratio:3/2}
   .ficha-info{padding:var(--s3)}
   .callouts,.cards3{grid-template-columns:minmax(0,1fr)}
@@ -256,6 +294,27 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
   .hero-spec{margin:-16px var(--s2) 0;padding:12px var(--s2)}
   .hero-spec strong{font-size:15px;white-space:nowrap}
   .hero-nav{width:34px;height:34px;font-size:20px}
-  .foot-grid{grid-template-columns:minmax(0,1fr)}
+  .foot-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3)}
+  .foot-grid>div:first-child,.foot-grid>div:last-child{grid-column:1/-1}
+  .stores{grid-template-columns:minmax(0,1fr)}
+  .doc-body{padding:var(--s3)}
+  .feats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .feat{padding:var(--s2)}
+  /* Catálogo en 2 columnas con tarjetas compactas */
+  .catalog{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:var(--s3)}
+  .car-body{padding:12px 12px 14px;gap:2px}
+  .car-brand{font-size:11px}
+  .car h3{font-size:15px;line-height:1.25}
+  .car-colors{margin-top:4px;min-height:14px}
+  .car-colors .sw{width:12px;height:12px}
+  .sws{gap:4px}
+  .sw-label{display:none}
+  .car-price{font-size:12px;margin-top:4px}
+  .car-price b{font-size:17px}
+  .car-actions{margin-top:10px;gap:6px}
+  .car-actions .btn{min-height:38px;font-size:12px;padding:0 8px}
+  .car-pic .badge{top:8px;left:8px;font-size:11px;padding:2px 8px}
+  .lg{display:none}.sm{display:inline}
+  .hero-cta .btn{flex:1 1 auto}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
