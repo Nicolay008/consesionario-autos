@@ -7,35 +7,87 @@
    ========================================================= */
 const WHATSAPP = '';
 
-const wa = msg => WHATSAPP
+// origen: consulta | cotizacion | manejo | postventa | visita | reclamo | empresas (cambia el título de la vista previa)
+const wa = (msg, origen = 'consulta') => WHATSAPP
   ? `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`
-  : `#whatsapp-demo?${encodeURIComponent(msg)}`;
+  : `#whatsapp-demo?${origen}&${encodeURIComponent(msg)}`;
 
 // Modo demostración: en vez de escribir a un número de ejemplo, avisa qué pasaría
+/* ---------- Vista previa de WhatsApp (modo demostración) ----------
+   Un solo componente para toda la web: muestra el mensaje como lo vería
+   el asesor en WhatsApp, con escritura animada, doble check y copiar. */
+const WA_TITLES = {
+  consulta: 'Vista previa de tu consulta',
+  cotizacion: 'Vista previa de tu cotización',
+  manejo: 'Solicitud de prueba de manejo',
+  postventa: 'Solicitud de mantenimiento',
+  visita: 'Solicitud de visita a tienda',
+  reclamo: 'Registro de reclamo',
+  empresas: 'Solicitud de propuesta corporativa'
+};
+const NOVARO_MARK = '<svg viewBox="0 0 80 78" aria-hidden="true"><path fill="#FF9500" d="M62 5h6l8 7v54l-9 7h-8z"/><path fill="#fff" fill-rule="evenodd" d="M3 5h19l30 36V5h13v68H49L19 37v36H3z M20 20l4-3 8 10-4 3z M34 37l4-3 8 10-4 3z"/></svg>';
+// Formato de WhatsApp: *negrita*
+const waFormat = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+  .replace(/\*([^*\n]+)\*/g, '<b>$1</b>');
 if (!WHATSAPP) {
   const demo = document.createElement('dialog');
   demo.className = 'wa-demo'; demo.setAttribute('aria-labelledby', 'waDemoTitle');
   demo.innerHTML = `<button class="dlg-close" type="button" aria-label="Cerrar">×</button>
-    <span class="wa-demo-tag">Modo demostración</span>
-    <h2 id="waDemoTitle">Así recibirá el asesor comercial la solicitud de cotización del cliente.</h2>
+    <span class="wa-demo-tag"><i></i>Modo demostración</span>
+    <div><h2 id="waDemoTitle"></h2><p class="wa-demo-sub">Así se verá tu mensaje en WhatsApp.</p></div>
     <div class="wa-chat">
-      <div class="wa-chat-head"><span class="wa-av">N</span><div><b>NOVARO · Ventas</b><small>WhatsApp Business</small></div></div>
-      <div class="wa-chat-body"><p class="wa-bubble"><span class="wa-msg"></span><time></time></p></div>
+      <div class="wa-chat-head"><span class="wa-av">${NOVARO_MARK}</span><div><b>NOVARO · Ventas</b><small class="wa-status">WhatsApp Business</small></div></div>
+      <div class="wa-chat-body" aria-live="polite">
+        <div class="wa-typing" aria-label="Escribiendo"><span></span><span></span><span></span></div>
+        <div class="wa-bubble" hidden><div class="wa-msg"></div><div class="wa-meta"><time></time>
+          <svg class="wa-ticks" viewBox="0 0 18 12" aria-label="Enviado y leído"><path class="t1" d="M1 6.5l3.2 3.2L10.5 2.5"/><path class="t2" d="M7 9.7l.9.9L16.5 2.5"/></svg></div></div>
+      </div>
     </div>
-    <p class="wa-demo-note">En la web publicada, este botón abre WhatsApp con este mensaje listo para enviar a la tienda.</p>
-    <button class="btn btn-dark wa-demo-ok" type="button">Entendido</button>`;
+    <p class="wa-demo-note"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5M12 7.6v.1"/></svg>Esta demo no envía mensajes.</p>
+    <div class="wa-demo-btns">
+      <button class="btn btn-line wa-copy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>Copiar mensaje</span></button>
+      <button class="btn btn-dark wa-demo-ok" type="button">Entendido</button>
+    </div>
+    <a class="wa-demo-sign" href="https://www.sigoapps.com" target="_blank" rel="noopener">Desarrollado por SIGO</a>`;
   document.body.append(demo);
+  const $d = q => demo.querySelector(q);
+  let raw = '', tmrs = [];
+  const later = (fn, ms) => tmrs.push(setTimeout(fn, ms));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   demo.addEventListener('click', e => {
     if (e.target === demo || e.target.closest('.dlg-close, .wa-demo-ok')) demo.close();
+  });
+  demo.addEventListener('close', () => { tmrs.forEach(clearTimeout); tmrs = []; });
+  $d('.wa-copy').addEventListener('click', async () => {
+    const btn = $d('.wa-copy');
+    try { await navigator.clipboard.writeText(raw); }
+    catch { const t = document.createElement('textarea'); t.value = raw; demo.append(t); t.select(); document.execCommand('copy'); t.remove(); }
+    btn.classList.add('ok'); btn.querySelector('span').textContent = '¡Copiado!';
+    later(() => { btn.classList.remove('ok'); btn.querySelector('span').textContent = 'Copiar mensaje'; }, 2000);
   });
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="#whatsapp-demo"]');
     if (!a) return;
     e.preventDefault();
-    demo.querySelector('.wa-msg').textContent = decodeURIComponent(a.getAttribute('href').split('?')[1] || '');
-    demo.querySelector('time').textContent = new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+    const q = a.getAttribute('href').split('?')[1] || '';
+    const k = q.indexOf('&'), origen = q.slice(0, k), msg = decodeURIComponent(q.slice(k + 1));
+    raw = msg;
+    tmrs.forEach(clearTimeout); tmrs = [];
+    $d('#waDemoTitle').textContent = WA_TITLES[origen] || WA_TITLES.consulta;
+    $d('.wa-msg').innerHTML = waFormat(msg);
+    $d('time').textContent = new Date().toLocaleTimeString('es-PE', { hour: 'numeric', minute: '2-digit' });
+    const bub = $d('.wa-bubble'), typ = $d('.wa-typing'), st = $d('.wa-status');
+    const btn = $d('.wa-copy'); btn.classList.remove('ok'); btn.querySelector('span').textContent = 'Copiar mensaje';
+    bub.hidden = true; bub.className = 'wa-bubble'; typ.hidden = false; st.textContent = 'escribiendo…';
     demo.showModal();
-    demo.querySelector('.wa-demo-ok').focus();
+    $d('.wa-demo-ok').focus();
+    const show = () => {
+      typ.hidden = true; bub.hidden = false; st.textContent = 'WhatsApp Business';
+      requestAnimationFrame(() => bub.classList.add('in'));
+      later(() => bub.classList.add('sent'), reduce ? 0 : 450);
+      later(() => bub.classList.add('read'), reduce ? 0 : 1100);
+    };
+    reduce ? show() : later(show, 1100);
   });
 }
 
@@ -369,7 +421,7 @@ document.getElementById('blog').innerHTML = posts.map(([c, t, d, f, img, alt], i
 
 /* ---------- Enlaces de WhatsApp ---------- */
 document.querySelectorAll('.wa-link').forEach(a => {
-  a.href = wa(a.dataset.msg || 'Hola');
+  a.href = wa(a.dataset.msg || 'Hola', a.dataset.origin);
   a.target = '_blank';
   a.rel = 'noopener';
 });
@@ -414,7 +466,7 @@ const showHero = i => {
   document.getElementById('heroFeats').innerHTML = h.feats.map(([ic, t]) => `<span>${hIcon(ic)}${t}</span>`).join('');
   document.getElementById('heroLink').href = `#modelo/${m.img}`;
   document.getElementById('heroLink').setAttribute('aria-label', `Ver ficha del ${full}`);
-  document.getElementById('heroWa').href = wa(`Hola, quiero información sobre el ${full}`);
+  document.getElementById('heroWa').href = wa(`Hola, quisiera información sobre el *${full}*.`);
   // Barra de progreso: muestra cuánto falta para el siguiente modelo
   fill.style.transition = 'none';
   fill.style.width = `${(heroI + (calm ? 1 : 0)) / HERO.length * 100}%`;
@@ -502,7 +554,7 @@ const INFO = {
       <div><h3>${c}</h3><p>${d}</p><p>${t}</p>
         <a class="link" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d + ', ' + c)}" target="_blank" rel="noopener">Cómo llegar →</a></div>`).join('')}
     </div>
-    <div class="ficha-cta"><a class="btn btn-accent" target="_blank" rel="noopener" href="${wa('Hola, quiero agendar una visita a una tienda')}">Agendar una visita</a></div>` },
+    <div class="ficha-cta"><a class="btn btn-accent" target="_blank" rel="noopener" href="${wa('Hola, quiero agendar una visita a una tienda.', 'visita')}">Agendar una visita</a></div>` },
   privacidad: { title: 'Política de privacidad', html: `
     <p>Usamos tus datos (nombre, teléfono y correo) solo para responder tus consultas, enviarte cotizaciones y gestionar tu compra o servicio.</p>
     <p>No vendemos ni compartimos tu información con terceros, salvo con los bancos aliados cuando solicitas un financiamiento y con tu autorización.</p>
@@ -510,7 +562,7 @@ const INFO = {
   reclamaciones: { title: 'Libro de reclamaciones', html: `
     <p>Si algo no salió como esperabas, queremos saberlo. Registra tu reclamo o queja y te responderemos en un plazo máximo de 15 días hábiles.</p>
     <p>Ten a mano tu DNI y, si aplica, el número de tu comprobante o de tu orden de servicio.</p>
-    <div class="ficha-cta"><a class="btn btn-dark" target="_blank" rel="noopener" href="${wa('Hola, quiero registrar un reclamo')}">Registrar reclamo</a></div>` }
+    <div class="ficha-cta"><a class="btn btn-dark" target="_blank" rel="noopener" href="${wa('Hola, quiero registrar un reclamo.', 'reclamo')}">Registrar reclamo</a></div>` }
 };
 
 /* ---------- Ficha de modelo (ventana sobre la página) ----------
@@ -550,7 +602,7 @@ const openFicha = (id, vista) => {
         </div>
         <div class="ficha-cta">
           <button class="btn btn-accent" type="button" data-go="sim">Cotizar</button>
-          <a class="btn btn-line" target="_blank" rel="noopener" href="${wa(`Hola, quiero agendar una prueba de manejo del ${full}`)}">Agendar prueba de manejo</a>
+          <a class="btn btn-line" target="_blank" rel="noopener" href="${wa(`Hola, quisiera agendar una *prueba de manejo* del *${full}*.\n\n¿Qué días y horarios tienen disponibles?`, 'manejo')}">Agendar prueba de manejo</a>
         </div>
         </div>
         <div class="vista sim" data-v="sim" hidden>
@@ -602,13 +654,14 @@ const openFicha = (id, vista) => {
     $('#simInt').textContent = f2(r.intereses);
     $('#simTotal').textContent = f2(r.total);
     $('#simWa').href = wa([
-      `Hola, quiero cotizar el ${full}.`, '',
-      `• Color: ${color}`,
-      `• Precio: ${fmt(m.price)}`,
-      `• Inicial ${ini}%: ${f2(r.inicial)}`,
-      `• ${n} cuotas de ${f2(r.cuota)} (tasa ${pct(tea)} anual)`,
-      `• Total a pagar: ${f2(r.total)}`
-    ].join('\n'));
+      `Hola, quisiera cotizar el *${full}*.`, '',
+      `*Color:* ${color}`,
+      `*Precio:* ${fmt(m.price)}`,
+      `*Inicial:* ${ini} % (${f2(r.inicial)})`,
+      `*Plazo:* ${n} meses`,
+      `*Cuota estimada:* ${f2(r.cuota)} al mes`, '',
+      '¿Me pueden orientar sobre el financiamiento?'
+    ].join('\n'), 'cotizacion');
   };
   const ver = v => {
     dlg.querySelectorAll('.vista').forEach(x => x.hidden = x.dataset.v !== v);
