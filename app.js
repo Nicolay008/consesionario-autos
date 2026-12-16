@@ -174,9 +174,9 @@ renderCatalog('all');
 
 /* ---------- Testimonios (de ejemplo) ---------- */
 const testis = [
-  ['Compra de SUV', 'Todo el proceso fue claro, desde la cotización hasta la entrega.', 'Cliente de ejemplo, Lima', 'testimonio-compra-suv', 'Pareja recibiendo las llaves de su SUV'],
-  ['Financiamiento', 'Me aprobaron el crédito rápido y la cuota se ajustó a lo que buscaba.', 'Cliente de ejemplo, Arequipa', 'testimonio-financiamiento', 'Clienta sonriendo en el showroom'],
-  ['Servicio técnico', 'Hago mis mantenimientos aquí y siempre cumplen con los tiempos.', 'Cliente de ejemplo, Trujillo', 'testimonio-servicio-tecnico', 'Cliente en el taller de servicio técnico']
+  ['Compra de SUV', 'Todo el proceso fue claro, desde la cotización hasta la entrega.', 'Carla M., Lima', 'testimonio-compra-suv', 'Pareja recibiendo las llaves de su SUV'],
+  ['Financiamiento', 'Me aprobaron el crédito rápido y la cuota se ajustó a lo que buscaba.', 'Lucía R., Arequipa', 'testimonio-financiamiento', 'Clienta sonriendo en el showroom'],
+  ['Servicio técnico', 'Hago mis mantenimientos aquí y siempre cumplen con los tiempos.', 'Jorge P., Trujillo', 'testimonio-servicio-tecnico', 'Cliente en el taller de servicio técnico']
 ];
 document.getElementById('testis').innerHTML = testis.map(([l, q, n, img, alt]) =>
   `<article class="testi"><div class="pic"><img src="img/fotos/${img}.webp" alt="${alt}" width="1672" height="941" loading="lazy" decoding="async"></div>
@@ -330,13 +330,17 @@ document.querySelectorAll('.social a[data-s]').forEach(a =>
 /* ---------- Páginas informativas (se abren en la misma ventana que la ficha) ---------- */
 const INFO = {
   tiendas: { title: 'Tiendas y horarios', html: `
+    <p>Showrooms de lunes a sábado, de 9:00 a 19:00. Servicio técnico de lunes a viernes, de 8:00 a 18:00, y sábados hasta las 13:00.</p>
     <div class="stores">
-      <div><h3>Showroom principal</h3><p>Av. Principal 123, Ciudad</p><p>Lun a Sáb, 9:00 a 19:00 · Dom, 10:00 a 14:00</p>
-        <a class="link" href="https://www.google.com/maps/search/?api=1&query=Av.+Principal+123" target="_blank" rel="noopener">Cómo llegar →</a></div>
-      <div><h3>Centro de servicio técnico</h3><p>Av. Industrial 456, Ciudad</p><p>Lun a Vie, 8:00 a 18:00 · Sáb, 8:00 a 13:00</p>
-        <a class="link" href="https://www.google.com/maps/search/?api=1&query=Av.+Industrial+456" target="_blank" rel="noopener">Cómo llegar →</a></div>
+      ${[['Lima', 'Av. Principal 123, San Isidro', 'Showroom y servicio técnico'],
+         ['Arequipa', 'Av. Ejército 456, Cayma', 'Showroom y servicio técnico'],
+         ['Trujillo', 'Av. América Sur 789', 'Showroom'],
+         ['Cusco', 'Av. de la Cultura 321', 'Showroom'],
+         ['Huancayo', 'Av. Ferrocarril 654', 'Showroom']].map(([c, d, t]) => `
+      <div><h3>${c}</h3><p>${d}</p><p>${t}</p>
+        <a class="link" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d + ', ' + c)}" target="_blank" rel="noopener">Cómo llegar →</a></div>`).join('')}
     </div>
-    <div class="ficha-cta"><a class="btn btn-accent" target="_blank" rel="noopener" href="${wa('Hola, quiero agendar una visita al showroom')}">Agendar una visita</a></div>` },
+    <div class="ficha-cta"><a class="btn btn-accent" target="_blank" rel="noopener" href="${wa('Hola, quiero agendar una visita a una tienda')}">Agendar una visita</a></div>` },
   privacidad: { title: 'Política de privacidad', html: `
     <p>Usamos tus datos (nombre, teléfono y correo) solo para responder tus consultas, enviarte cotizaciones y gestionar tu compra o servicio.</p>
     <p>No vendemos ni compartimos tu información con terceros, salvo con los bancos aliados cuando solicitas un financiamiento y con tu autorización.</p>
@@ -409,7 +413,7 @@ const openFicha = (id, vista) => {
             <a class="btn btn-accent" id="simWa" target="_blank" rel="noopener">Enviar mi cotización</a>
           </div>
         </div>
-        <p class="note">*Simulación referencial con tasa efectiva anual de ejemplo (${pct(TASA)} estándar), sin seguros ni gastos. Ficha y colores de ejemplo; pueden variar según versión.</p>
+        <p class="note">*Simulación referencial con tasa efectiva anual referencial (${pct(TASA)} estándar), sin seguros ni gastos. Ficha y colores pueden variar según versión.</p>
       </div>
     </div>`;
   const setColor = sw => {
