@@ -11,7 +11,7 @@ Abre `index.html` en el navegador, o sírvela con cualquier servidor estático.
 | Qué | Dónde |
 | --- | --- |
 | Colores de la marca | Variables al inicio de `styles.css` (`--accent` es el naranja del logo) |
-| Número de WhatsApp | `const WHATSAPP` al inicio de `app.js` |
+| Número de WhatsApp | `const WHATSAPP` al inicio de `app.js` (vacío = modo demostración: los botones muestran el mensaje en vez de abrir un chat) |
 | Modelos, precios y etiquetas | Arreglo `models` en `app.js` |
 | Fotos del catálogo | `img/catalogo/` (el campo `img` de cada modelo es el nombre del archivo, sin `.webp`) |
 | Colores y ficha técnica de cada modelo | Objeto `DETAILS` en `app.js` (la clave es el `img` del modelo) |

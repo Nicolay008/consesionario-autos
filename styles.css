@@ -367,3 +367,13 @@ label.field input{display:block;width:100%;margin-top:10px;accent-color:var(--da
   .hero-cta .btn{flex:1 1 auto}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* Aviso del modo demostración de WhatsApp */
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;width:min(440px,calc(100% - 32px));background:#16181d;color:#e6e8ec;border:1px solid #2c3038;border-radius:14px;padding:14px 18px;box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:14px;line-height:1.45;display:grid;gap:4px}
+.toast[hidden]{display:none}
+.toast b{color:#fff}
+.toast q{color:#fff;font-style:italic}
+.btn-arrow{transition:transform .15s}
+.btn:hover .btn-arrow{transform:translateX(3px)}
+.ficha-price small{font-size:12px;opacity:.75}
+@media (max-width:560px){.toast{bottom:96px}}

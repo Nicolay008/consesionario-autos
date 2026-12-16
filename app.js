@@ -1,11 +1,34 @@
 {
 /* =========================================================
    CONFIGURACIÓN — número de WhatsApp del cliente (con código
-   de país, sin + ni espacios). REEMPLAZAR.
+   de país, sin + ni espacios, p. ej. '51987654321').
+   Vacío = modo demostración: los botones no abren ningún chat,
+   solo muestran el mensaje que se enviaría.
    ========================================================= */
-const WHATSAPP = '51999999999';
+const WHATSAPP = '';
 
-const wa = msg => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
+const wa = msg => WHATSAPP
+  ? `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`
+  : `#whatsapp-demo?${encodeURIComponent(msg)}`;
+
+// Modo demostración: en vez de escribir a un número de ejemplo, avisa qué pasaría
+if (!WHATSAPP) {
+  const toast = document.createElement('div');
+  toast.className = 'toast'; toast.setAttribute('role', 'status'); toast.hidden = true;
+  document.body.append(toast);
+  let tmr;
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#whatsapp-demo"]');
+    if (!a) return;
+    e.preventDefault();
+    (a.closest('dialog') || document.body).append(toast); // dentro del modal para que se vea encima
+    const msg = decodeURIComponent(a.getAttribute('href').split('?')[1] || '');
+    toast.innerHTML = `<b>Versión de demostración</b><span>En la web publicada, este botón abre el WhatsApp de la tienda con el mensaje:</span><q></q>`;
+    toast.querySelector('q').textContent = msg;
+    toast.hidden = false;
+    clearTimeout(tmr); tmr = setTimeout(() => toast.hidden = true, 5000);
+  });
+}
 
 /* ---------- Iconos de línea ---------- */
 const I = {
@@ -108,14 +131,18 @@ const simular = (precio, inicialPct, meses, tea) => {
 };
 
 const TYPES = { all: 'Todos', suv: 'SUV', sedan: 'Sedán', hatch: 'Hatchback', pickup: 'Pick-up' };
+const PLURAL = { suv: ['SUV', 'SUV'], sedan: ['sedán', 'sedanes'], hatch: ['hatchback', 'hatchbacks'], pickup: ['pick-up', 'pick-ups'] };
 const fmt = n => 'US$ ' + n.toLocaleString('en-US');
 
 const swatches = (colors, big) => colors.map(([n, hex], i) =>
   `<span class="sw" style="--c:${hex}" data-name="${n}"${big ? ` role="radio" tabindex="${i ? -1 : 0}" aria-checked="${!i}" aria-label="${n}"` : ''}></span>`).join('');
 
 const renderCatalog = filter => {
-  document.getElementById('catalog').innerHTML = models
-    .filter(m => filter === 'all' || m.type === filter)
+  const list = models.filter(m => filter === 'all' || m.type === filter);
+  document.getElementById('catCount').textContent = filter === 'all'
+    ? `${list.length} modelos disponibles`
+    : `${list.length} ${(list.length === 1 ? PLURAL[filter][0] : PLURAL[filter][1])} ${list.length === 1 ? 'disponible' : 'disponibles'}`;
+  document.getElementById('catalog').innerHTML = list
     .map(m => {
       const full = `${m.brand} ${m.name}`;
       const { colors } = DETAILS[m.img];
@@ -332,7 +359,7 @@ const INFO = {
   tiendas: { title: 'Tiendas y horarios', html: `
     <p>Showrooms de lunes a sábado, de 9:00 a 19:00. Servicio técnico de lunes a viernes, de 8:00 a 18:00, y sábados hasta las 13:00.</p>
     <div class="stores">
-      ${[['Lima', 'Av. Principal 123, San Isidro', 'Showroom y servicio técnico'],
+      ${[['Lima', 'Av. Javier Prado Este 1450, San Isidro', 'Showroom y servicio técnico'],
          ['Arequipa', 'Av. Ejército 456, Cayma', 'Showroom y servicio técnico'],
          ['Trujillo', 'Av. América Sur 789', 'Showroom'],
          ['Cusco', 'Av. de la Cultura 321', 'Showroom'],
@@ -344,7 +371,7 @@ const INFO = {
   privacidad: { title: 'Política de privacidad', html: `
     <p>Usamos tus datos (nombre, teléfono y correo) solo para responder tus consultas, enviarte cotizaciones y gestionar tu compra o servicio.</p>
     <p>No vendemos ni compartimos tu información con terceros, salvo con los bancos aliados cuando solicitas un financiamiento y con tu autorización.</p>
-    <p>Puedes pedir que actualicemos o eliminemos tus datos en cualquier momento escribiendo a ventas@cliente.com.</p>` },
+    <p>Puedes pedir que actualicemos o eliminemos tus datos en cualquier momento escribiéndonos por WhatsApp.</p>` },
   reclamaciones: { title: 'Libro de reclamaciones', html: `
     <p>Si algo no salió como esperabas, queremos saberlo. Registra tu reclamo o queja y te responderemos en un plazo máximo de 15 días hábiles.</p>
     <p>Ten a mano tu DNI y, si aplica, el número de tu comprobante o de tu orden de servicio.</p>
@@ -373,7 +400,7 @@ const openFicha = (id, vista) => {
         <span class="car-brand">${m.brand} · ${TYPES[m.type]}</span>
         <h2 id="fichaTitle" tabindex="-1">${full}</h2>
         <p class="ficha-price">Precio referencial desde <b>${fmt(m.price)}</b>
-          <span>o cuotas desde ${fmt(Math.ceil(desde))} al mes*</span>
+          <span>o cuotas de ${fmt(Math.round(desde))} al mes* <small>(20% de inicial, 60 meses)</small></span>
           ${PROMO[m.img] ? `<span class="rate-tag">Tasa preferencial ${pct(tea)}</span>` : ''}</p>
         <div class="vista" data-v="ficha">
         <dl class="specs">
