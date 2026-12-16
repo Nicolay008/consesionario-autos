@@ -13,20 +13,29 @@ const wa = msg => WHATSAPP
 
 // Modo demostración: en vez de escribir a un número de ejemplo, avisa qué pasaría
 if (!WHATSAPP) {
-  const toast = document.createElement('div');
-  toast.className = 'toast'; toast.setAttribute('role', 'status'); toast.hidden = true;
-  document.body.append(toast);
-  let tmr;
+  const demo = document.createElement('dialog');
+  demo.className = 'wa-demo'; demo.setAttribute('aria-labelledby', 'waDemoTitle');
+  demo.innerHTML = `<button class="dlg-close" type="button" aria-label="Cerrar">×</button>
+    <span class="wa-demo-tag">Modo demostración</span>
+    <h2 id="waDemoTitle">Así recibirá el asesor comercial la solicitud de cotización del cliente.</h2>
+    <div class="wa-chat">
+      <div class="wa-chat-head"><span class="wa-av">N</span><div><b>NOVARO · Ventas</b><small>WhatsApp Business</small></div></div>
+      <div class="wa-chat-body"><p class="wa-bubble"><span class="wa-msg"></span><time></time></p></div>
+    </div>
+    <p class="wa-demo-note">En la web publicada, este botón abre WhatsApp con este mensaje listo para enviar a la tienda.</p>
+    <button class="btn btn-dark wa-demo-ok" type="button">Entendido</button>`;
+  document.body.append(demo);
+  demo.addEventListener('click', e => {
+    if (e.target === demo || e.target.closest('.dlg-close, .wa-demo-ok')) demo.close();
+  });
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="#whatsapp-demo"]');
     if (!a) return;
     e.preventDefault();
-    (a.closest('dialog') || document.body).append(toast); // dentro del modal para que se vea encima
-    const msg = decodeURIComponent(a.getAttribute('href').split('?')[1] || '');
-    toast.innerHTML = `<b>Versión de demostración</b><span>En la web publicada, este botón abre el WhatsApp de la tienda con el mensaje:</span><q></q>`;
-    toast.querySelector('q').textContent = msg;
-    toast.hidden = false;
-    clearTimeout(tmr); tmr = setTimeout(() => toast.hidden = true, 5000);
+    demo.querySelector('.wa-msg').textContent = decodeURIComponent(a.getAttribute('href').split('?')[1] || '');
+    demo.querySelector('time').textContent = new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+    demo.showModal();
+    demo.querySelector('.wa-demo-ok').focus();
   });
 }
 
@@ -466,7 +475,14 @@ const openFicha = (id, vista) => {
     $('#simMonto').textContent = f2(r.monto);
     $('#simInt').textContent = f2(r.intereses);
     $('#simTotal').textContent = f2(r.total);
-    $('#simWa').href = wa(`Hola, quiero cotizar el ${full} en color ${color}: inicial ${ini}% (${f2(r.inicial)}), ${n} cuotas de ${f2(r.cuota)}, total ${f2(r.total)}.`);
+    $('#simWa').href = wa([
+      `Hola, quiero cotizar el ${full}.`, '',
+      `• Color: ${color}`,
+      `• Precio: ${fmt(m.price)}`,
+      `• Inicial ${ini}%: ${f2(r.inicial)}`,
+      `• ${n} cuotas de ${f2(r.cuota)} (tasa ${pct(tea)} anual)`,
+      `• Total a pagar: ${f2(r.total)}`
+    ].join('\n'));
   };
   const ver = v => {
     dlg.querySelectorAll('.vista').forEach(x => x.hidden = x.dataset.v !== v);
