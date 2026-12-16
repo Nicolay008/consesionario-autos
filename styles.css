@@ -179,6 +179,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 .faq p,.near p{color:var(--muted);margin-top:var(--s2);max-width:48ch}
 .near .btn{margin-top:var(--s3)}
 .faq-pic,.map{aspect-ratio:4/3;border-radius:var(--r)}
+.map{display:block;overflow:hidden;box-shadow:var(--shadow)}
+.map img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.map:hover img{transform:scale(1.03)}
 
 /* Footer */
 .foot{background:var(--dark);color:#fff;padding:var(--s5) 0 var(--s3)}
@@ -290,7 +293,7 @@ label.field input{display:block;width:100%;margin-top:10px;accent-color:var(--da
 .doc-body p{color:#4b5260}
 .doc-body .ficha-cta{margin-top:var(--s1)}
 .dlg:has(.doc){width:min(760px,calc(100% - 32px))}
-.stores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2)}
+.stores{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
 .stores>div{background:var(--bg-alt);border-radius:12px;padding:var(--s2) 18px;display:flex;flex-direction:column;gap:4px}
 .stores p{font-size:14px}
 .social a svg{display:block}

@@ -330,13 +330,17 @@ document.querySelectorAll('.social a[data-s]').forEach(a =>
 /* ---------- Páginas informativas (se abren en la misma ventana que la ficha) ---------- */
 const INFO = {
   tiendas: { title: 'Tiendas y horarios', html: `
+    <p>Showrooms de lunes a sábado, de 9:00 a 19:00. Servicio técnico de lunes a viernes, de 8:00 a 18:00, y sábados hasta las 13:00.</p>
     <div class="stores">
-      <div><h3>Showroom principal</h3><p>Av. Principal 123, Ciudad</p><p>Lun a Sáb, 9:00 a 19:00 · Dom, 10:00 a 14:00</p>
-        <a class="link" href="https://www.google.com/maps/search/?api=1&query=Av.+Principal+123" target="_blank" rel="noopener">Cómo llegar →</a></div>
-      <div><h3>Centro de servicio técnico</h3><p>Av. Industrial 456, Ciudad</p><p>Lun a Vie, 8:00 a 18:00 · Sáb, 8:00 a 13:00</p>
-        <a class="link" href="https://www.google.com/maps/search/?api=1&query=Av.+Industrial+456" target="_blank" rel="noopener">Cómo llegar →</a></div>
+      ${[['Lima', 'Av. Principal 123, San Isidro', 'Showroom y servicio técnico'],
+         ['Arequipa', 'Av. Ejército 456, Cayma', 'Showroom y servicio técnico'],
+         ['Trujillo', 'Av. América Sur 789', 'Showroom'],
+         ['Cusco', 'Av. de la Cultura 321', 'Showroom'],
+         ['Huancayo', 'Av. Ferrocarril 654', 'Showroom']].map(([c, d, t]) => `
+      <div><h3>${c}</h3><p>${d}</p><p>${t}</p>
+        <a class="link" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d + ', ' + c)}" target="_blank" rel="noopener">Cómo llegar →</a></div>`).join('')}
     </div>
-    <div class="ficha-cta"><a class="btn btn-accent" target="_blank" rel="noopener" href="${wa('Hola, quiero agendar una visita al showroom')}">Agendar una visita</a></div>` },
+    <div class="ficha-cta"><a class="btn btn-accent" target="_blank" rel="noopener" href="${wa('Hola, quiero agendar una visita a una tienda')}">Agendar una visita</a></div>` },
   privacidad: { title: 'Política de privacidad', html: `
     <p>Usamos tus datos (nombre, teléfono y correo) solo para responder tus consultas, enviarte cotizaciones y gestionar tu compra o servicio.</p>
     <p>No vendemos ni compartimos tu información con terceros, salvo con los bancos aliados cuando solicitas un financiamiento y con tu autorización.</p>
