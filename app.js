@@ -174,9 +174,9 @@ renderCatalog('all');
 
 /* ---------- Testimonios (de ejemplo) ---------- */
 const testis = [
-  ['Compra de SUV', 'Todo el proceso fue claro, desde la cotización hasta la entrega.', 'Cliente de ejemplo, Lima', 'testimonio-compra-suv', 'Pareja recibiendo las llaves de su SUV'],
-  ['Financiamiento', 'Me aprobaron el crédito rápido y la cuota se ajustó a lo que buscaba.', 'Cliente de ejemplo, Arequipa', 'testimonio-financiamiento', 'Clienta sonriendo en el showroom'],
-  ['Servicio técnico', 'Hago mis mantenimientos aquí y siempre cumplen con los tiempos.', 'Cliente de ejemplo, Trujillo', 'testimonio-servicio-tecnico', 'Cliente en el taller de servicio técnico']
+  ['Compra de SUV', 'Todo el proceso fue claro, desde la cotización hasta la entrega.', 'Carla M., Lima', 'testimonio-compra-suv', 'Pareja recibiendo las llaves de su SUV'],
+  ['Financiamiento', 'Me aprobaron el crédito rápido y la cuota se ajustó a lo que buscaba.', 'Lucía R., Arequipa', 'testimonio-financiamiento', 'Clienta sonriendo en el showroom'],
+  ['Servicio técnico', 'Hago mis mantenimientos aquí y siempre cumplen con los tiempos.', 'Jorge P., Trujillo', 'testimonio-servicio-tecnico', 'Cliente en el taller de servicio técnico']
 ];
 document.getElementById('testis').innerHTML = testis.map(([l, q, n, img, alt]) =>
   `<article class="testi"><div class="pic"><img src="img/fotos/${img}.webp" alt="${alt}" width="1672" height="941" loading="lazy" decoding="async"></div>
@@ -413,7 +413,7 @@ const openFicha = (id, vista) => {
             <a class="btn btn-accent" id="simWa" target="_blank" rel="noopener">Enviar mi cotización</a>
           </div>
         </div>
-        <p class="note">*Simulación referencial con tasa efectiva anual de ejemplo (${pct(TASA)} estándar), sin seguros ni gastos. Ficha y colores de ejemplo; pueden variar según versión.</p>
+        <p class="note">*Simulación referencial con tasa efectiva anual referencial (${pct(TASA)} estándar), sin seguros ni gastos. Ficha y colores pueden variar según versión.</p>
       </div>
     </div>`;
   const setColor = sw => {

@@ -194,6 +194,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 .social{display:flex;gap:8px;margin-top:var(--s2)}
 .social a{width:40px;height:40px;border-radius:50%;border:1px solid #4b525d;display:grid;place-items:center;font-size:13px;font-weight:700;margin:0}
 .legal{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;border-top:1px solid #3a404a;margin-top:var(--s4);padding-top:var(--s3);font-size:13px;color:#9aa1ac}
+.legal .credit a{color:#fff;font-weight:600;text-decoration:none}.legal .credit a:hover{color:var(--accent,#FF9500)}
 
 /* WhatsApp flotante */
 .wa-float{position:fixed;right:20px;bottom:20px;z-index:30;width:60px;height:60px;border-radius:50%;background:var(--wa);box-shadow:0 8px 24px rgba(0,0,0,.25);display:grid;place-items:center;cursor:pointer}
