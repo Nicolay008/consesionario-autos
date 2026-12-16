@@ -215,44 +215,61 @@ document.querySelector('.wa-float').innerHTML =
   '<svg viewBox="0 0 32 32" fill="#fff"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6a10.6 10.6 0 0 1-5.4-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.6.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.4 6.4 0 0 0 1.3 3.4 14.7 14.7 0 0 0 5.6 5c2.1.9 2.9 1 3.9.8a3.3 3.3 0 0 0 2.2-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.2-.3-.3-.6-.4z"/></svg>';
 
 /* ---------- Hero: carrusel de modelos destacados ----------
-   pos: encuadre de la foto (object-position) */
+   model: el img del modelo en el catálogo (precio y ficha salen de ahí).
+   img: foto recortada (PNG/WebP con transparencia) en img/hero/.
+   word: texto grande de fondo. feats: [icono, texto] */
 const HERO = [
-  { name: 'SUV híbrido',     kind: 'SUV · Híbrido',     price: 32990, img: 'img/portada/suv-grafito.webp',     alt: 'SUV gris grafito en estudio oscuro', pos: '62% 60%' },
-  { name: 'Sedán eléctrico', kind: 'Sedán · Eléctrico', price: 39990, img: 'img/portada/sedan-plateado.webp',  alt: 'Sedán eléctrico plateado en estudio oscuro', pos: '64% 62%' },
-  { name: 'Jetour Dashing',  kind: 'SUV · Gasolina',    price: 27490, img: 'img/catalogo/jetour-dashing.webp', alt: 'Jetour Dashing', pos: '50% 55%' }
+  { model: 'byd-song-plus-dm-i', img: 'byd-song-plus', word: 'SONG PLUS', feats: [['plug', 'Híbrido enchufable'], ['gearbox', 'Automática']] },
+  { model: 'byd-seal',           img: 'byd-seal',      word: 'SEAL',      feats: [['bolt', '100% eléctrico'], ['range', 'Hasta 570 km']] },
+  { model: 'jetour-dashing',     img: 'jetour-dashing', word: 'DASHING',  feats: [['turbo', 'Turbo 1.5T'], ['gearbox', 'Doble embrague']] }
 ];
-const CUOTAS = 36;
+const HI = {
+  plug:    '<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/>',
+  gearbox: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 7v10M12 7v10M16 7v5M8 12h8"/>',
+  bolt:    '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  range:   '<path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/>',
+  turbo:   '<circle cx="12" cy="12" r="8"/><path d="M12 4c2 3 2 5 0 8s-2 5 0 8M4 12c3-2 5-2 8 0s5 2 8 0"/>'
+};
+const hIcon = n => `<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${HI[n]}</svg>`;
 const heroSlides = document.getElementById('heroSlides');
-const heroDots = document.getElementById('heroDots');
-heroSlides.innerHTML = HERO.map((h, i) =>
-  `<div class="slide${i ? '' : ' on'}" style="--pos:${h.pos}"><img src="${h.img}" alt="${h.alt}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></div>`).join('');
-heroDots.innerHTML = HERO.map((h, i) =>
-  `<button role="tab" aria-label="${h.name}" aria-selected="${!i}"></button>`).join('');
+heroSlides.innerHTML = HERO.map((h, i) => {
+  const m = models.find(x => x.img === h.model);
+  return `<span class="slide${i ? '' : ' on'}"><img src="img/hero/${h.img}.webp" alt="${m.brand} ${m.name}" width="1536" height="1024" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></span>`;
+}).join('');
+const pad = n => String(n).padStart(2, '0');
+document.getElementById('heroTotal').textContent = pad(HERO.length);
 let heroI = 0, timer;
+const HERO_MS = 6000;
+const fill = document.getElementById('heroFill');
 const showHero = i => {
   heroI = (i + HERO.length) % HERO.length;
-  const h = HERO[heroI];
+  const h = HERO[heroI], m = models.find(x => x.img === h.model), full = `${m.brand} ${m.name}`;
   heroSlides.querySelectorAll('.slide').forEach((s, k) => s.classList.toggle('on', k === heroI));
-  heroDots.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-selected', k === heroI));
-  document.getElementById('heroName').textContent = h.name;
-  document.getElementById('heroKind').textContent = h.kind;
-  document.getElementById('heroPrice').textContent = 'Desde ' + fmt(h.price);
-  document.getElementById('heroFee').textContent = `${CUOTAS} cuotas de ${fmt(Math.ceil(h.price / CUOTAS))} sin intereses`;
-  document.getElementById('heroWa').href = wa(`Hola, quiero información sobre el ${h.name} con cuotas sin intereses`);
+  document.getElementById('heroEyebrow').textContent = full.toUpperCase().replace(/DM-I$/, 'DM-i');
+  document.getElementById('heroWord').textContent = h.word;
+  document.getElementById('heroNow').textContent = pad(heroI + 1);
+  document.getElementById('heroPrice').textContent = fmt(m.price);
+  document.getElementById('heroFeats').innerHTML = h.feats.map(([ic, t]) => `<span>${hIcon(ic)}${t}</span>`).join('');
+  document.getElementById('heroLink').href = `#modelo/${m.img}`;
+  document.getElementById('heroLink').setAttribute('aria-label', `Ver ficha del ${full}`);
+  document.getElementById('heroWa').href = wa(`Hola, quiero información sobre el ${full}`);
+  // Barra de progreso: muestra cuánto falta para el siguiente modelo
+  fill.style.transition = 'none';
+  fill.style.width = `${(heroI + (calm ? 1 : 0)) / HERO.length * 100}%`;
+  if (!calm) requestAnimationFrame(() => requestAnimationFrame(() => {
+    fill.style.transition = `width ${HERO_MS}ms linear`;
+    fill.style.width = `${(heroI + 1) / HERO.length * 100}%`;
+  }));
 };
 // Avance automático cada 6 s; se pausa con el mouse encima y si el usuario prefiere menos movimiento
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const restart = () => { clearInterval(timer); if (!calm) timer = setInterval(() => showHero(heroI + 1), 6000); };
+const restart = () => { clearInterval(timer); if (!calm) timer = setInterval(() => showHero(heroI + 1), HERO_MS); };
 const go = i => { showHero(i); restart(); };
 document.getElementById('heroPrev').addEventListener('click', () => go(heroI - 1));
 document.getElementById('heroNext').addEventListener('click', () => go(heroI + 1));
-heroDots.addEventListener('click', e => {
-  const b = e.target.closest('button');
-  if (b) go([...heroDots.children].indexOf(b));
-});
 const heroCar = document.getElementById('heroCar');
-heroCar.addEventListener('mouseenter', () => clearInterval(timer));
-heroCar.addEventListener('mouseleave', restart);
+heroCar.addEventListener('mouseenter', () => { clearInterval(timer); fill.style.transition = 'none'; });
+heroCar.addEventListener('mouseleave', () => go(heroI));
 showHero(0);
 restart();
 

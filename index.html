@@ -33,31 +33,33 @@
 <main id="inicio">
 
 <!-- ===== HERO: auto destacado ===== -->
-<section class="hero">
+<section class="hero" id="heroCar" aria-roledescription="carrusel" aria-label="Modelos destacados">
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <p class="tag">Nuevo en tienda</p>
-      <h1>Tu próximo auto, con garantía y financiamiento a tu medida</h1>
-      <p class="lead">Autos nuevos de las principales marcas chinas, con precios claros, cuotas flexibles y servicio técnico oficial.</p>
+      <p class="eyebrow" id="heroEyebrow">BYD SONG PLUS DM-i</p>
+      <h1>Estrena el camino. Conduce <span>el futuro.</span></h1>
+      <p class="lead">Garantía de fábrica y financiamiento a tu medida.</p>
       <div class="hero-cta">
-        <a href="#modelos" class="btn btn-accent">Ver modelos</a>
-        <a class="btn btn-ghost wa-link" id="heroWa" data-msg="Hola, quiero información sobre el SUV híbrido">Cotizar por WhatsApp</a>
+        <a href="#modelos" class="btn btn-accent hero-btn">Ver modelos <span aria-hidden="true">↗</span></a>
+        <a class="btn btn-ghost hero-btn wa-link" id="heroWa" data-msg="Hola, quiero información sobre el BYD Song Plus DM-i"><svg viewBox="0 0 32 32" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6a10.6 10.6 0 0 1-5.4-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.6.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.4 6.4 0 0 0 1.3 3.4 14.7 14.7 0 0 0 5.6 5c2.1.9 2.9 1 3.9.8a3.3 3.3 0 0 0 2.2-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.2-.3-.3-.6-.4z"/></svg>Cotizar por WhatsApp</a>
       </div>
     </div>
-    <div class="hero-car" id="heroCar" aria-roledescription="carrusel" aria-label="Modelos destacados">
-      <!-- Slides del hero: se generan desde HERO en app.js -->
-      <div class="car-stage">
-        <div class="slides" id="heroSlides"></div>
-        <span class="promo">Cuotas sin intereses</span>
-        <button class="hero-nav prev" id="heroPrev" aria-label="Modelo anterior">‹</button>
-        <button class="hero-nav next" id="heroNext" aria-label="Modelo siguiente">›</button>
-      </div>
-      <div class="hero-spec" aria-live="polite">
-        <div><strong id="heroName">SUV híbrido</strong><span id="heroKind">Modelo destacado</span></div>
-        <div><strong id="heroPrice">Desde US$ 32,990</strong><span id="heroFee">Precio referencial</span></div>
-      </div>
-      <div class="hero-dots" id="heroDots" role="tablist" aria-label="Elegir modelo"></div>
+    <!-- Autos del hero: se generan desde HERO en app.js -->
+    <a class="hero-stage" id="heroLink" href="#modelo/byd-song-plus-dm-i" aria-label="Ver ficha del modelo">
+      <span class="hero-word" id="heroWord" aria-hidden="true">SONG PLUS</span>
+      <span class="slides" id="heroSlides"></span>
+    </a>
+  </div>
+  <div class="wrap hero-bar">
+    <div class="hero-ctrl">
+      <span class="hero-count" id="heroNow">01</span>
+      <span class="hero-track"><span class="hero-fill" id="heroFill"></span></span>
+      <span class="hero-count" id="heroTotal">03</span>
+      <button class="hero-nav" id="heroPrev" aria-label="Modelo anterior"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button class="hero-nav" id="heroNext" aria-label="Modelo siguiente"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
     </div>
+    <div class="hero-feats" id="heroFeats" aria-live="polite"></div>
+    <div class="hero-price"><span>Desde</span><strong id="heroPrice">US$ 37,990</strong></div>
   </div>
 </section>
 <section>
