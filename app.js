@@ -90,6 +90,23 @@ const DETAILS = {
 };
 const slug = m => m.img;
 
+/* ---------- Financiamiento: tasas de ejemplo ----------
+   TASA: tasa efectiva anual estándar. PROMO: modelos con tasa preferencial. */
+const TASA = 0.129;
+const PROMO = { 'byd-dolphin': 0.049, 'geely-emgrand': 0.059, 'chery-tiggo-4-pro': 0.069, 'jetour-dashing': 0.079 };
+const PLAZOS = [12, 24, 36, 48, 60];
+const tasaDe = m => PROMO[m.img] ?? TASA;
+const pct = x => (x * 100).toLocaleString('es-PE', { maximumFractionDigits: 1 }) + '%';
+// Cuota fija (sistema francés) con la tasa mensual equivalente a la anual
+const simular = (precio, inicialPct, meses, tea) => {
+  const inicial = Math.round(precio * inicialPct / 100);
+  const monto = precio - inicial;
+  const i = Math.pow(1 + tea, 1 / 12) - 1;
+  const cuota = i ? monto * i / (1 - Math.pow(1 + i, -meses)) : monto / meses;
+  const total = inicial + cuota * meses;
+  return { inicial, monto, cuota, intereses: cuota * meses - monto, total };
+};
+
 const TYPES = { all: 'Todos', suv: 'SUV', sedan: 'Sedán', hatch: 'Hatchback', pickup: 'Pick-up' };
 const fmt = n => 'US$ ' + n.toLocaleString('en-US');
 
@@ -115,9 +132,10 @@ const renderCatalog = filter => {
             <span class="sw-label">${colors.length} colores</span>
           </div>
           <p class="car-price"><span class="lg">Precio referencial desde</span><span class="sm">Desde</span><b>${fmt(m.price)}</b></p>
+          ${PROMO[m.img] ? `<span class="rate-tag">Tasa preferencial ${pct(PROMO[m.img])}</span>` : ''}
           <div class="car-actions">
             <a class="btn btn-line" href="#modelo/${slug(m)}">Ver modelo</a>
-            <a class="btn btn-dark" href="${wa(`Hola, quiero cotizar el ${full}`)}" target="_blank" rel="noopener"><span class="lg">Cotizar por WhatsApp</span><span class="sm">Cotizar</span></a>
+            <a class="btn btn-dark" href="#cotizar/${slug(m)}">Cotizar</a>
           </div>
         </div>
       </article>`;
@@ -283,12 +301,13 @@ const INFO = {
    Se abre con enlaces #modelo/<img>, así cada ficha tiene su propio link. */
 const dlg = document.getElementById('ficha');
 let lastFocus = null;
-const openFicha = id => {
+const openFicha = (id, vista) => {
   const m = models.find(x => slug(x) === id);
   if (!m) return;
   const d = DETAILS[m.img];
   const full = `${m.brand} ${m.name}`;
-  const cuota = Math.ceil(m.price * 0.9 / 60);
+  const tea = tasaDe(m);
+  const desde = simular(m.price, 20, 60, tea).cuota;
   dlg.innerHTML = `
     <button class="dlg-close" aria-label="Cerrar ficha">×</button>
     <div class="ficha">
@@ -300,7 +319,9 @@ const openFicha = id => {
         <span class="car-brand">${m.brand} · ${TYPES[m.type]}</span>
         <h2 id="fichaTitle" tabindex="-1">${full}</h2>
         <p class="ficha-price">Precio referencial desde <b>${fmt(m.price)}</b>
-          <span>o desde ${fmt(cuota)} al mes con 10% de inicial a 60 meses*</span></p>
+          <span>o cuotas desde ${fmt(Math.ceil(desde))} al mes*</span>
+          ${PROMO[m.img] ? `<span class="rate-tag">Tasa preferencial ${pct(tea)}</span>` : ''}</p>
+        <div class="vista" data-v="ficha">
         <dl class="specs">
           <div><dt>Motor</dt><dd>${d.specs[0]}</dd></div>
           <div><dt>Transmisión</dt><dd>${d.specs[1]}</dd></div>
@@ -312,10 +333,33 @@ const openFicha = id => {
           <div class="sws big" role="radiogroup" aria-label="Colores disponibles">${swatches(d.colors, true)}</div>
         </div>
         <div class="ficha-cta">
-          <a class="btn btn-accent" id="fichaWa" target="_blank" rel="noopener">Cotizar este color</a>
+          <button class="btn btn-accent" type="button" data-go="sim">Cotizar</button>
           <a class="btn btn-line" target="_blank" rel="noopener" href="${wa(`Hola, quiero agendar una prueba de manejo del ${full}`)}">Agendar prueba de manejo</a>
         </div>
-        <p class="note">*Cuota referencial sin considerar seguros ni intereses. Ficha y colores de ejemplo; pueden variar según versión.</p>
+        </div>
+        <div class="vista sim" data-v="sim" hidden>
+          <button class="back" type="button" data-go="ficha">← Volver a la ficha</button>
+          <h3 id="simTitle" tabindex="-1">Simula tu cuota</h3>
+          <label class="field">Cuota inicial <output id="simIniOut"></output>
+            <input type="range" id="simIni" min="10" max="50" step="5" value="20"></label>
+          <fieldset class="field"><legend>Plazo</legend>
+            <div class="plazos">${PLAZOS.map(p => `<label><input type="radio" name="plazo" value="${p}"${p === 36 ? ' checked' : ''}><span>${p} meses</span></label>`).join('')}</div>
+          </fieldset>
+          <div class="sim-out" aria-live="polite">
+            <div class="cuota"><span>Cuota mensual</span><b id="simCuota"></b><small id="simTasa"></small></div>
+            <dl>
+              <div><dt>Precio del auto</dt><dd>${fmt(m.price)}</dd></div>
+              <div><dt>Cuota inicial</dt><dd id="simIniMonto"></dd></div>
+              <div><dt>Monto a financiar</dt><dd id="simMonto"></dd></div>
+              <div><dt>Total de intereses</dt><dd id="simInt"></dd></div>
+              <div class="tot"><dt>Total a pagar</dt><dd id="simTotal"></dd></div>
+            </dl>
+          </div>
+          <div class="ficha-cta">
+            <a class="btn btn-accent" id="simWa" target="_blank" rel="noopener">Enviar mi cotización</a>
+          </div>
+        </div>
+        <p class="note">*Simulación referencial con tasa efectiva anual de ejemplo (${pct(TASA)} estándar), sin seguros ni gastos. Ficha y colores de ejemplo; pueden variar según versión.</p>
       </div>
     </div>`;
   const setColor = sw => {
@@ -325,8 +369,30 @@ const openFicha = id => {
       s.tabIndex = on ? 0 : -1;
     });
     dlg.querySelector('#colorName').textContent = sw.dataset.name;
-    dlg.querySelector('#fichaWa').href = wa(`Hola, quiero cotizar el ${full} en color ${sw.dataset.name}`);
+    color = sw.dataset.name;
+    calc();
   };
+  let color = '';
+  const $ = q => dlg.querySelector(q);
+  const calc = () => {
+    const ini = +$('#simIni').value, n = +$('input[name=plazo]:checked').value;
+    const r = simular(m.price, ini, n, tea);
+    const f2 = x => fmt(Math.round(x));
+    $('#simIniOut').textContent = `${ini}%`;
+    $('#simCuota').textContent = f2(r.cuota);
+    $('#simTasa').textContent = `${n} cuotas · tasa ${pct(tea)} anual${PROMO[m.img] ? ' (preferencial)' : ''}`;
+    $('#simIniMonto').textContent = f2(r.inicial);
+    $('#simMonto').textContent = f2(r.monto);
+    $('#simInt').textContent = f2(r.intereses);
+    $('#simTotal').textContent = f2(r.total);
+    $('#simWa').href = wa(`Hola, quiero cotizar el ${full} en color ${color}: inicial ${ini}% (${f2(r.inicial)}), ${n} cuotas de ${f2(r.cuota)}, total ${f2(r.total)}.`);
+  };
+  const ver = v => {
+    dlg.querySelectorAll('.vista').forEach(x => x.hidden = x.dataset.v !== v);
+    $(v === 'sim' ? '#simTitle' : '#fichaTitle').focus();
+  };
+  dlg.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => ver(b.dataset.go)));
+  $('.sim').addEventListener('input', calc);
   const group = dlg.querySelector('.sws.big');
   setColor(group.firstElementChild);
   group.addEventListener('click', e => { const sw = e.target.closest('.sw'); if (sw) setColor(sw); });
@@ -338,7 +404,20 @@ const openFicha = id => {
     const next = all[(i + step + all.length) % all.length];
     setColor(next); next.focus();
   });
+  // Fondo del panel de la foto: degradado con los tonos de arriba y abajo de la misma foto,
+  // así la foto se ve completa (sin recortes) y sin bandas de otro color
+  const pic = $('.ficha-pic img');
+  const paint = () => {
+    try {
+      const cv = document.createElement('canvas'); cv.width = 1; cv.height = 12;
+      const cx = cv.getContext('2d'); cx.drawImage(pic, 0, 0, 1, 12);
+      const px = y => `rgb(${[...cx.getImageData(0, y, 1, 1).data].slice(0, 3)})`;
+      $('.ficha-pic').style.background = `linear-gradient(${px(0)}, ${px(0)} 30%, ${px(11)} 70%, ${px(11)})`;
+    } catch (e) { /* si el navegador no deja leer la imagen, queda el gris por defecto */ }
+  };
+  pic.complete ? paint() : pic.addEventListener('load', paint);
   showDlg();
+  if (vista === 'sim') ver('sim');
 };
 const showDlg = () => {
   dlg.querySelector('.dlg-close').addEventListener('click', () => closeFicha());
@@ -373,15 +452,15 @@ const closeFicha = () => {
   if (dlg.open) dlg.close();
 };
 dlg.addEventListener('close', () => {
-  if (/^#(modelo|noticia|info)\//.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+  if (/^#(modelo|cotizar|noticia|info)\//.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   if (lastFocus) lastFocus.focus({ preventScroll: true });
 });
 dlg.addEventListener('click', e => { if (e.target === dlg) closeFicha(); });
 const fromHash = () => {
-  const m = location.hash.match(/^#(modelo|noticia|info)\/(.+)$/);
+  const m = location.hash.match(/^#(modelo|cotizar|noticia|info)\/(.+)$/);
   if (!m) return closeFicha();
   const id = decodeURIComponent(m[2]);
-  ({ modelo: openFicha, noticia: n => openPost(+n), info: openInfo })[m[1]](id);
+  ({ modelo: openFicha, cotizar: x => openFicha(x, 'sim'), noticia: n => openPost(+n), info: openInfo })[m[1]](id);
 };
 window.addEventListener('hashchange', fromHash);
 fromHash();

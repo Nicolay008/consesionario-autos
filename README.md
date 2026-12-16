@@ -15,6 +15,7 @@ Abre `index.html` en el navegador, o sírvela con cualquier servidor estático.
 | Modelos, precios y etiquetas | Arreglo `models` en `app.js` |
 | Fotos del catálogo | `img/catalogo/` (el campo `img` de cada modelo es el nombre del archivo, sin `.webp`) |
 | Colores y ficha técnica de cada modelo | Objeto `DETAILS` en `app.js` (la clave es el `img` del modelo) |
+| Tasas del simulador de cuotas | `TASA` (estándar) y `PROMO` (tasas preferenciales por modelo) en `app.js` |
 | Fotos de portada | `img/portada/` |
 | Fotos de testimonios, noticias y asesoría | `img/fotos/` |
 | Logo | `img/logo/novaro-logo-header.svg` |

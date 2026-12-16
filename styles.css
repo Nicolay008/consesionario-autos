@@ -212,8 +212,10 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 @keyframes dlg-in{from{opacity:0;transform:translateY(12px)}}
 .dlg-close{position:absolute;top:12px;right:12px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15);font:400 28px/1 var(--font);color:var(--dark);cursor:pointer;padding-bottom:3px}
 .ficha{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
-.ficha-pic{position:relative;background:#e9e9ea;display:grid;place-items:center}
-.ficha-pic img{width:100%;height:100%;object-fit:cover}
+.ficha-pic{position:relative;overflow:hidden;background:#b9b9bb;display:grid;place-items:center}
+.ficha-pic img{width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;-webkit-mask:linear-gradient(transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(transparent,#000 6%,#000 94%,transparent)}
+.sim h3{outline:none}
+.ficha-pic .badge{z-index:1}
 .ficha-pic .badge{position:absolute;top:16px;left:16px;background:#fff;color:var(--dark);font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .ficha-info{padding:var(--s4) var(--s4) var(--s3);display:flex;flex-direction:column;gap:var(--s2)}
 .ficha-info h2{margin-top:-8px;outline:none}
@@ -229,6 +231,37 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 .ficha-cta{display:flex;flex-wrap:wrap;gap:10px}
 .ficha-cta .btn{flex:1 1 auto}
 .ficha .note{margin-top:0;font-size:12px}
+
+/* Simulador de cuotas */
+.rate-tag{display:inline-block;align-self:flex-start;margin-top:6px;background:#e9f7ef;color:#166a3b;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
+.ficha-price .rate-tag{display:inline-block;margin-top:8px}
+.vista{display:flex;flex-direction:column;gap:var(--s2)}
+.vista[hidden]{display:none}
+.sim h3{font-size:18px}
+.back{align-self:flex-start;background:none;border:0;padding:0;font:600 14px var(--font);color:var(--muted);cursor:pointer}
+.back:hover{color:var(--dark)}
+.field{display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:600;color:var(--dark);border:0;padding:0;margin:0}
+.field output{float:right;font-weight:800}
+label.field{display:block}
+label.field input{display:block;width:100%;margin-top:10px;accent-color:var(--dark)}
+.field legend{padding:0;margin-bottom:8px}
+.plazos{display:flex;flex-wrap:wrap;gap:8px}
+.plazos label{cursor:pointer}
+.plazos input{position:absolute;opacity:0;pointer-events:none}
+.plazos span{display:inline-block;padding:8px 14px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:600}
+.plazos input:checked+span{background:var(--dark);border-color:var(--dark);color:#fff}
+.plazos input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+.sim-out{background:var(--bg-alt);border-radius:14px;padding:var(--s2) 18px}
+.sim-out .cuota{display:flex;flex-direction:column;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:10px}
+.sim-out .cuota span{font-size:13px;color:var(--muted);font-weight:600}
+.sim-out .cuota b{font-size:30px;font-weight:800;color:var(--dark);line-height:1.2}
+.sim-out .cuota small{font-size:12px;color:var(--muted)}
+.sim-out dl{margin:0;display:flex;flex-direction:column;gap:4px}
+.sim-out dl div{display:flex;justify-content:space-between;font-size:14px}
+.sim-out dt{color:var(--muted)}
+.sim-out dd{margin:0;font-weight:700;color:var(--dark)}
+.sim-out .tot{border-top:1px solid var(--line);margin-top:6px;padding-top:8px}
+.sim-out .tot dt,.sim-out .tot dd{color:var(--dark);font-weight:800}
 
 /* Preguntas frecuentes */
 .faq-list{margin-top:var(--s3);border-top:1px solid var(--line)}
@@ -280,7 +313,6 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
   .hero-car{order:3;margin-top:var(--s3)}
   .hero .lead{order:4;font-size:16px;margin-top:var(--s3)}
   .hero .hero-cta{order:5;margin-top:var(--s2)}
-  .ficha-pic{aspect-ratio:3/2}
   .ficha-info{padding:var(--s3)}
   .callouts,.cards3{grid-template-columns:minmax(0,1fr)}
   .foot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -315,6 +347,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
   .car-actions .btn{min-height:38px;font-size:12px;padding:0 8px}
   .car-pic .badge{top:8px;left:8px;font-size:11px;padding:2px 8px}
   .lg{display:none}.sm{display:inline}
+  .car .rate-tag{font-size:10px;padding:2px 7px;margin-top:4px}
   .hero-cta .btn{flex:1 1 auto}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
